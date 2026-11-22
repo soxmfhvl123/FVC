@@ -22,7 +22,7 @@
     {
       "id": "FVC-001",
       "seed": 23,
-      "engine": 1,
+      "engine": 2,
       "title": "Chicago / Detroit",
       "carrier": "HUGO CHO",
       "strainType": "Acid House / Techno",
@@ -134,99 +134,148 @@
       ],
       "posters": {
         "A": {
-          "video": "/posters/fvc-001/side-a.mp4",
-          "still": "/posters/fvc-001/side-a.jpg",
-          "alt": "A city at night seen from high above, its streets glowing like veins, with one red tail light on the dark road below"
+          "germ": {
+            "seed": 1987,
+            "g": "B0-S0-E2Cu-P0-R0",
+            "spot": "#FF5B47"
+          },
+          "alt": "A live bitmap germ: the original round Ttung-gyun with coral blotches, fur and two curious eyes"
         },
         "B": {
-          "video": "/posters/fvc-001/side-b.mp4",
-          "still": "/posters/fvc-001/side-b.jpg",
-          "alt": "A round black-and-white photo of a lit city street with two faint eyes in the dark and a magenta light trail running down the road"
+          "germ": {
+            "seed": 1988,
+            "g": "B2-S5-E1Cu-P2-R0",
+            "spot": "#2B44FF"
+          },
+          "alt": "A live bitmap germ: an upright capsule with a double wall, one eye and cold cobalt bands"
         }
       }
     },
     {
       "id": "FVC-002",
-      "seed": 41,
-      "engine": 1,
-      "title": "[PLACEHOLDER]",
+      "seed": 1991,
+      "engine": 2,
+      "title": "Rave / Bedroom",
       "carrier": "[PLACEHOLDER]",
-      "strainType": "Experimental",
+      "strainType": "Rave / IDM",
       "formats": [
+        "12in-vinyl",
         "digital"
       ],
       "isolated": null,
       "spreadLevel": null,
       "coverStyle": "creatura",
-      "eyes": "cyclops",
-      "spot": "#0B0B0B",
+      "eyes": "two",
+      "spot": "#A6FF00",
+      "sides": {
+        "A": "RAVE",
+        "B": "BEDROOM"
+      },
+      "sideTitles": {
+        "A": "This Side A — RAVE",
+        "B": "That Side B — BEDROOM"
+      },
       "sideA": [
         {
           "no": 1,
-          "title": "#0417",
-          "seed": 417,
-          "phase": "FEVER",
-          "incubation": "2:35",
+          "side": "A",
+          "title": "BLEEP",
+          "bpm": 122,
+          "incubation": "5:00",
           "spread": null,
-          "audio": "/audio/fvc-002/01.mp3"
+          "audio": "/audio/fvc-002/a1.mp3"
         },
         {
           "no": 2,
-          "title": "#2203",
-          "seed": 2203,
-          "phase": "DORMANT",
-          "incubation": "2:14",
+          "side": "A",
+          "title": "HARDCORE CARRIER",
+          "bpm": 140,
+          "incubation": "5:00",
           "spread": null,
-          "audio": "/audio/fvc-002/02.mp3"
+          "audio": "/audio/fvc-002/a2.mp3"
         },
         {
           "no": 3,
-          "title": "#0088",
-          "seed": 88,
-          "phase": "FEVER",
-          "incubation": "2:41",
+          "side": "A",
+          "title": "PIRATE",
+          "bpm": 160,
+          "incubation": "5:30",
           "spread": null,
-          "audio": "/audio/fvc-002/03.mp3"
+          "audio": "/audio/fvc-002/a3.mp3"
         },
         {
           "no": 4,
-          "title": "#1113",
-          "seed": 1113,
-          "phase": "DORMANT",
-          "incubation": "3:07",
+          "side": "A",
+          "title": "SUNRISE",
+          "bpm": 126,
+          "incubation": "4:30",
           "spread": null,
-          "audio": "/audio/fvc-002/04.mp3"
-        },
-        {
-          "no": 5,
-          "title": "#3009",
-          "seed": 3009,
-          "phase": "FEVER",
-          "incubation": "3:11",
-          "spread": null,
-          "audio": "/audio/fvc-002/05.mp3"
-        },
-        {
-          "no": 6,
-          "title": "#0002",
-          "seed": 2,
-          "phase": "DORMANT",
-          "incubation": "0:40",
-          "spread": null,
-          "audio": "/audio/fvc-002/06.mp3",
-          "hidden": true,
-          "label": "SPECIMEN"
+          "audio": "/audio/fvc-002/a4.mp3"
         }
       ],
-      "sideB": [],
-      "blurb": "[PLACEHOLDER]",
+      "sideB": [
+        {
+          "no": 1,
+          "side": "B",
+          "title": "#0417",
+          "seed": 417,
+          "bpm": 165,
+          "incubation": "5:00",
+          "spread": null,
+          "audio": "/audio/fvc-002/b1.mp3"
+        },
+        {
+          "no": 2,
+          "side": "B",
+          "title": "#2203",
+          "seed": 2203,
+          "bpm": 112,
+          "incubation": "5:30",
+          "spread": null,
+          "audio": "/audio/fvc-002/b2.mp3"
+        },
+        {
+          "no": 3,
+          "side": "B",
+          "title": "#3009",
+          "seed": 3009,
+          "bpm": 135,
+          "incubation": "4:30",
+          "spread": null,
+          "audio": "/audio/fvc-002/b3.mp3"
+        }
+      ],
+      "blurb": "The germ crossed the sea. This side: outside, at night, thousands of people, loud: UK rave from bleeps to early jungle. That side: inside, at dawn, alone: strange bedroom electronics. Bedroom tracks have no names, only seed numbers.",
       "links": {
         "listen": null,
         "buy": null,
         "bandcamp": null
       },
-      "vinyl": null,
-      "status": "draft"
+      "vinyl": {
+        "seed": 1992,
+        "base": "black",
+        "palette": "riso",
+        "label": "text"
+      },
+      "posters": {
+        "A": {
+          "germ": {
+            "seed": 1991,
+            "g": "B7-S0-E3St-P2-R0",
+            "spot": "#A6FF00"
+          },
+          "alt": "A live bitmap germ: a soft amoeba with acid green stripes and three startled eyes"
+        },
+        "B": {
+          "germ": {
+            "seed": 1994,
+            "g": "B5-S4-E1Sl-P4-R0",
+            "spot": "#2B44FF"
+          },
+          "alt": "A live bitmap germ: a thin bald spiral with one sleepy eye and cobalt shading"
+        }
+      },
+      "status": "live"
     },
     {
       "id": "FVC-003",

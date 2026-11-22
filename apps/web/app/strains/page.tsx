@@ -1,32 +1,29 @@
 import type { Metadata } from 'next';
-import { Footer } from '@/components/fvc/Footer';
-import { TopBar } from '@/components/fvc/TopBar';
-import { getStrainsNewest } from '@/lib/content';
-import { StrainIndex } from './StrainIndexServer';
+import { Catalogue, SiteFooter, SiteHeader, siteStyles as s } from '@/components/site/Site';
+import { allQueue, getStrainsNewest } from '@/lib/content';
 
 export const metadata: Metadata = {
-  title: 'Strains',
-  description: 'Every FVC release is a strain: one seed, one germ, one catalog number.',
+  title: 'Releases',
+  description: 'Every FVC release is a strain: one seed, one catalog number.',
 };
 
 export default function StrainsPage() {
   const strains = getStrainsNewest();
   return (
-    <>
-      <TopBar current="/strains" />
+    <div className={s.page}>
+      <SiteHeader current="/strains" />
       <main id="main">
-        <div className="fvc-pagehead">
-          <div className="fvc-section-label">
-            <span>Strain index</span>
-            <span>{strains.length} isolated</span>
+        <section className={s.section} aria-labelledby="rel-h">
+          <div>
+            <h1 id="rel-h" className={s.h2}>
+              Releases
+            </h1>
+            <p className={s.note}>{strains.length === 1 ? 'One record so far.' : `${strains.length} records.`}</p>
           </div>
-          <h1>
-            Strain<span className="fvc-goth" style={{ letterSpacing: 0 }}>s</span> <span className="fvc-serif">on file</span>
-          </h1>
-        </div>
-        <StrainIndex strains={strains} />
+          <Catalogue strains={strains} queue={allQueue()} />
+        </section>
       </main>
-      <Footer />
-    </>
+      <SiteFooter />
+    </div>
   );
 }

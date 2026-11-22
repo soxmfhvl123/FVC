@@ -27,6 +27,7 @@ import { germPaths } from '@/components/fvc/Germ';
 import { Letter } from '@/components/fvc/Letter';
 import { useGlyphs, useTick } from '@/lib/hooks';
 import { randomSeed, useUrlState } from '@/lib/useUrlState';
+import { LiveGerm } from './LiveGerm';
 import { Options, ToolCard } from './ToolCard';
 
 export type ToolId = 'germinator' | 'pressing-plant' | 'colony' | 'mutator';
@@ -165,9 +166,24 @@ export function Germinator({ sync = false, href, headingLevel }: ToolProps) {
       headLeft={<span className="lab-head-species">{G.name}</span>}
       headRight={specimen}
       output={
-        <svg viewBox="0 0 300 300" role="img" aria-label={`Generated germ ${G.name}, genome ${G.code}, seed ${seed}`} className="lab-art">
-          {body(inkFill, inverse ? color.ink : undefined)}
-        </svg>
+        v1 ? (
+          <svg viewBox="0 0 300 300" role="img" aria-label={`Generated germ ${G.name}, seed ${seed}`} className="lab-art">
+            {body(inkFill, inverse ? color.ink : undefined)}
+          </svg>
+        ) : (
+          <div style={{ position: 'relative', width: 520, maxWidth: '100%', background: inverse ? color.ink : undefined }}>
+            <LiveGerm
+              seed={seed}
+              genome={parseGenome(gcode) ?? DEFAULT_GENOME}
+              N={n}
+              two={two}
+              spot={spot}
+              ink={inkFill}
+              bg={inverse ? color.ink : color.grey}
+              label={`Generated germ ${G.name}, genome ${G.code}, seed ${seed}`}
+            />
+          </div>
+        )
       }
       controls={
         <>

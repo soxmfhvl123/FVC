@@ -98,8 +98,11 @@ export function placeEyes(sd: (x: number, y: number) => number, face: [number, n
   });
 }
 
-/** Cell value for a point inside an eye (0 white is returned as 3), or -1 when outside every eye. */
-export function eyeCell(eyes: Eye[], x: number, y: number): number {
+/**
+ * Cell value for a point inside an eye (0 white is returned as 3), or -1 when outside every eye.
+ * `pupils` false leaves round pupils out (spirals stay) so a page can draw live, moving ones.
+ */
+export function eyeCell(eyes: Eye[], x: number, y: number, pupils = true): number {
   let v = -1;
   for (const e of eyes) {
     const dx = x - e.cx;
@@ -115,7 +118,7 @@ export function eyeCell(eyes: Eye[], x: number, y: number): number {
           const t = Math.atan2(dy, dx) / 6.2832 + d / (e.r * 0.32);
           if (t - Math.floor(t) < 0.5) v = 1;
         }
-      } else if (Math.hypot(qx, qy) < e.pr) v = 1;
+      } else if (pupils && Math.hypot(qx, qy) < e.pr) v = 1;
       if (e.lid && dy < e.lid.top + (e.lid.curve * dx * dx) / e.r) v = 1;
     } else if (de < e.r + EYE_RING) v = 1;
   }

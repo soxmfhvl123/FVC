@@ -1,70 +1,91 @@
 import { color } from '@fvc/engine';
-import { ConnwaxStack } from '@/components/home/ConnwaxStack';
-import { Dictionary } from '@/components/home/Dictionary';
-import { Hero } from '@/components/home/Hero';
-import { Manifesto } from '@/components/home/Manifesto';
-import { MiniLab } from '@/components/home/MiniLab';
-import { BannerSeries } from '@/components/fvc/Banners';
-import { Footer } from '@/components/fvc/Footer';
-import { SpreadMeter } from '@/components/fvc/SpreadMeter';
-import { SpecimenLabel } from '@/components/fvc/SpecimenLabel';
-import { StrainCard } from '@/components/fvc/StrainCard';
-import { getLatestStrain, getOutbreaks, getStrains, site } from '@/lib/content';
+import Link from 'next/link';
+import { TOOLS } from '@/app/lab/tools';
+import { HeroGerm } from '@/components/fvc/HeroGerm';
+import { PlayFrom } from '@/components/site/PlayFrom';
+import { Catalogue, SiteFooter, SiteHeader, siteStyles as s, Sleeves, srcsOf, TrackList } from '@/components/site/Site';
+import { allQueue, getLatestStrain, getStrainsNewest, isGermPoster } from '@/lib/content';
+import { formatLabel, isPlaceholder, totalIncubation } from '@/lib/format';
 
+/**
+ * Home, kept quiet: the latest record (name, a line, Play, its two sleeves), its tracks,
+ * the catalogue and the Lab. Grey paper, serif names, mono numbers, one coral dot.
+ */
 export default function Home() {
   const latest = getLatestStrain();
-  const strains = getStrains();
-  const outbreak = getOutbreaks().find((o) => o.strain === latest.id);
-  const pair = (a: number) => strains.slice(a, a + 2);
-  // One spot ink per piece: the page takes the latest strain's spot (coral by default).
-  // An ink-only strain would turn every spot plate black; fall back to the house coral.
+  const strains = getStrainsNewest();
+  const queue = allQueue();
+  const tracks = [...latest.sideA, ...latest.sideB];
+  const title = isPlaceholder(latest.title) ? latest.id : latest.title;
+  const who = isPlaceholder(latest.carrier) ? '' : latest.carrier;
+  const genre = isPlaceholder(latest.strainType) ? '' : latest.strainType.toLowerCase().replace(' / ', ' and ');
   const spot = latest.spot === color.ink ? color.spot : latest.spot;
 
   return (
-    <>
-      <Hero strain={latest} outbreak={outbreak} spot={spot} />
+    <div className={s.page}>
+      <SiteHeader />
+      <header className={s.hero}>
+        <div className={s.heroText}>
+          {/* the germ covers are the germs; photo releases get the small live-eyed germ */}
+          {!(latest.posters?.A && isGermPoster(latest.posters.A)) && <HeroGerm seed={latest.seed} spot={spot} eyes={latest.eyes} className={s.heroGerm} />}
+          <p className={s.kicker}>
+            {latest.id} · {latest.formats.map(formatLabel).join(', ')} · {totalIncubation(latest)}
+          </p>
+          <h1 className={s.heroTitle}>{title}</h1>
+          <p className={s.heroSub}>
+            {who && <strong>{who}. </strong>}
+            {tracks.length} tracks{genre ? ` of ${genre}` : ''}, out now on FVC Records, Seoul.
+          </p>
+          <div className={s.heroActions}>
+            <PlayFrom queue={queue} srcs={srcsOf(latest)} label={latest.id} text="Play the record" />
+            <Link href={`/strains/${latest.id}`} className={s.link}>
+              About {latest.id}
+            </Link>
+          </div>
+        </div>
+        <Sleeves strain={latest} />
+      </header>
+
       <main id="main">
-        <ConnwaxStack strain={latest} />
+        <section className={s.section} aria-labelledby="tracks-h">
+          <div>
+            <h2 id="tracks-h" className={s.h2}>
+              Tracks
+            </h2>
+            <p className={s.note}>Click a title to play.</p>
+          </div>
+          <TrackList strain={latest} queue={queue} />
+        </section>
 
-        {pair(0).length === 1 && pair(0)[0].posters ? (
-          // One release with side posters: the card spans both columns so the posters are big.
-          <section className="fvc-rule-b" aria-label="Strains">
-            <StrainCard strain={pair(0)[0]} />
-          </section>
-        ) : (
-          pair(0).length > 0 && (
-            <section className="fvc-grid2 fvc-rule-b" aria-label="Strains">
-              {pair(0).map((s, i) => (
-                <StrainCard key={s.id} strain={s} className={i === 0 ? 'fvc-col-l' : undefined} />
-              ))}
-              {/* Only one strain so far: fill the second column with its specimen label. */}
-              {pair(0).length === 1 && (
-                <div style={{ padding: 18, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                  <div style={{ width: '100%', maxWidth: 560 }}>
-                    <SpecimenLabel strain={pair(0)[0]} />
-                  </div>
-                </div>
-              )}
-            </section>
-          )
-        )}
+        <section className={s.section} aria-labelledby="rel-h">
+          <div>
+            <h2 id="rel-h" className={s.h2}>
+              Releases
+            </h2>
+            <p className={s.note}>
+              <Link href="/strains">The whole catalogue</Link>
+            </p>
+          </div>
+          <Catalogue strains={strains} queue={queue} />
+        </section>
 
-        <Manifesto spot={spot} />
-        <MiniLab spot={spot} />
-        <SpreadMeter strainId={latest.id} initial={latest.spreadLevel ?? 4} spot={spot} />
-
-        {pair(2).length > 0 && (
-          <section className="fvc-grid2 fvc-rule-b" aria-label="More strains">
-            {pair(2).map((s, i) => (
-              <StrainCard key={s.id} strain={s} className={i === 0 ? 'fvc-col-l' : undefined} />
+        <section className={s.section} aria-labelledby="lab-h">
+          <div>
+            <h2 id="lab-h" className={s.h2}>
+              Lab
+            </h2>
+            <p className={s.note}>Tools that grow our artwork from a number.</p>
+          </div>
+          <ul className={s.labList}>
+            {TOOLS.map((t) => (
+              <li key={t.id}>
+                <Link href={`/lab/${t.id}`}>{t.name}</Link> <span>{t.blurb}</span>
+              </li>
             ))}
-          </section>
-        )}
-
-        <BannerSeries ids={['b1', 'b2', 'b6']} />
-        <Dictionary vocabulary={site.vocabulary} spot={spot} />
+          </ul>
+        </section>
       </main>
-      <Footer spot={spot} />
-    </>
+      <SiteFooter />
+    </div>
   );
 }

@@ -3,7 +3,7 @@ import { PlayStrainButton } from '@/components/player/PlayStrainButton';
 import { allQueue, type Strain } from '@/lib/content';
 import { formatLabel, isPlaceholder, ph, spreadBlocks, totalIncubation, trackName } from '@/lib/format';
 import { Cover } from './Cover';
-import { SidePoster } from './SidePoster';
+import { PosterMedia } from '@/components/site/PosterMedia';
 import { CtaButton } from './Ui';
 
 /**
@@ -34,7 +34,14 @@ export function StrainCard({ strain: s, className, headingLevel = 3 }: { strain:
         <div className="fvc-card-posters">
           {(['A', 'B'] as const).map((k) => {
             const p = s.posters?.[k];
-            return p ? <SidePoster key={k} poster={p} caption={s.sideTitles?.[k] ?? `Side ${k}`} /> : null;
+            return p ? (
+              <figure key={k} className="fvc-poster">
+                <div style={{ aspectRatio: '1' }}>
+                  <PosterMedia poster={p} />
+                </div>
+                <figcaption>{s.sideTitles?.[k] ?? `Side ${k}`}</figcaption>
+              </figure>
+            ) : null;
           })}
         </div>
       ) : (

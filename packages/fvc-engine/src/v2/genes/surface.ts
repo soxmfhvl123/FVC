@@ -66,7 +66,9 @@ function stroke(G: Grid, x: number, y: number, L: number, heading: (s: number) =
  * Draw the surface. `hair` 0–1 (length/density), `chaos` 0–1 (wobble), `face` = where the
  * eyes are (flagella grow away from it).
  */
-export function drawSurface(id: number, G: Grid, ss: number, hair: number, chaos: number, face: [number, number]) {
+export function drawSurface(id: number, G: Grid, ss: number, hair: number, chaos: number, face: [number, number], t?: number) {
+  const T = t ?? 0;
+  const live = t != null;
   if (id === 4 || id === 5 || id === 6) return; // Bald, Double Wall, Halo: handled per cell in germ2
   const R = roots(G);
   if (!R.length) return;
@@ -85,7 +87,9 @@ export function drawSurface(id: number, G: Grid, ss: number, hair: number, chaos
       const n0 = normal(G, x, y);
       const L = (0.1 + hash(i, j, ss + 5) * 0.3) * lenK;
       const wob = (hash(i, j, ss + 6) - 0.5) * 3.2 * wobK;
-      stroke(G, x, y, L, (s) => n0 + Math.atan(4.4 * wob * s), (s) => 0.026 * (1 - (0.55 * s) / L));
+      const ph = hash(i, j, ss + 31) * 6.283;
+      const sway = live ? 0.7 * Math.sin(T * 2.4 + ph) : 0;
+      stroke(G, x, y, L, (s) => n0 + Math.atan(4.4 * wob * s) + (sway * s) / L, (s) => 0.026 * (1 - (0.55 * s) / L));
     }
   } else if (id === 1) {
     // Cilia: short, dense, brushed one way, never even
@@ -98,7 +102,8 @@ export function drawSurface(id: number, G: Grid, ss: number, hair: number, chaos
       const L = (0.06 + hash(i, j, ss + 7) * 0.06 * (1 + CROWN_GUARD.minLengthJitter)) * lenK;
       const bend = (brush * 5 + (hash(i, j, ss + 8) - 0.5) * 6) * wobK;
       const bendMin = Math.sign(bend || 1) * Math.max(Math.abs(bend), CROWN_GUARD.minBend);
-      stroke(G, x, y, L, (s) => n0 + bendMin * s, () => 0.017);
+      const wave = live ? 0.9 * Math.sin(T * 5 - n0 * 4) : 0;
+      stroke(G, x, y, L, (s) => n0 + bendMin * s + (wave * s) / L, () => 0.017);
     }
   } else if (id === 2) {
     // Flagella: 1–3 long wavy tails, away from the face
@@ -118,14 +123,14 @@ export function drawSurface(id: number, G: Grid, ss: number, hair: number, chaos
       const L = (0.65 + hash(k, 5, ss) * 0.4) * lenK;
       const ph = hash(k, 6, ss) * 6.283;
       const amp = 0.45 + 0.35 * chaos;
-      stroke(G, c.x, c.y, L, (s) => n0 + amp * Math.sin(s * 11 + ph), (s) => 0.034 - 0.018 * (s / L));
+      stroke(G, c.x, c.y, L, (s) => n0 + amp * Math.sin(s * 11 + ph - T * 7), (s) => 0.034 - 0.018 * (s / L));
     });
     // a little fuzz so the body is not bald
     for (const [i, j] of pick(14 * (perim / 6.283), 10)) {
       const x = toX(G, i);
       const y = toX(G, j);
       const n0 = normal(G, x, y);
-      stroke(G, x, y, 0.05 + hash(i, j, ss + 11) * 0.05, (s) => n0 + s * 4, () => 0.016);
+      stroke(G, x, y, 0.05 + hash(i, j, ss + 11) * 0.05, (s) => n0 + s * 4 + (live ? 0.5 * Math.sin(T * 3 + n0 * 3) : 0), () => 0.016);
     }
   } else if (id === 3) {
     // Pili: sparse dots and stubs, at uneven distances
@@ -133,7 +138,7 @@ export function drawSurface(id: number, G: Grid, ss: number, hair: number, chaos
     for (const [i, j] of pick(want, 3)) {
       const x = toX(G, i);
       const y = toX(G, j);
-      const n0 = normal(G, x, y) + (hash(i, j, ss + 12) - 0.5) * 0.7 * wobK;
+      const n0 = normal(G, x, y) + (hash(i, j, ss + 12) - 0.5) * 0.7 * wobK + (live ? 0.25 * Math.sin(T * 3.2 + hash(i, j, ss + 32) * 6.283) : 0);
       const d = (0.05 + hash(i, j, ss + 13) * 0.1 * (1 + CROWN_GUARD.minLengthJitter)) * lenK;
       const rad = 0.02 + hash(i, j, ss + 14) * 0.014;
       stamp(G, x + Math.cos(n0) * d, y + Math.sin(n0) * d, rad);

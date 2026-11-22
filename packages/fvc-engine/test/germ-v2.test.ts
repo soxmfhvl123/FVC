@@ -62,3 +62,12 @@ test('speed: a Fine (140) germ grows in well under 16 ms on average', () => {
   console.log(`germ2 Fine avg ${avg.toFixed(1)} ms`);
   assert.ok(avg < 40, `avg ${avg.toFixed(1)} ms`);
 });
+
+test('a living germ moves over time and keeps its eyes inside', () => {
+  const g = { body: 5, surface: 2, eyes: 4, mood: 0, pattern: 1, render: 0 };
+  const still = germ2(77, g, { N: 80 });
+  const frames = [0, 0.4, 1.3, 2.9].map((t) => germ2(77, g, { N: 80, t }));
+  assert.equal(germ2(77, g, { N: 80 }).ink, still.ink, 'no t = the still germ');
+  assert.ok(new Set(frames.map((f) => f.ink)).size === frames.length, 'every frame differs');
+  for (const f of frames) assert.deepEqual(audit(f), []);
+});

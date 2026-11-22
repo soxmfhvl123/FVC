@@ -21,6 +21,13 @@ export interface Germ2Options {
   traits?: Partial<Traits>;
   /** Stray pixels outside the body (0–0.02). */
   dust?: number;
+  /** Leave round pupils out so the page can animate them (spiral pupils stay drawn). */
+  livePupils?: boolean;
+  /**
+   * Time in seconds for a living germ: the body wobbles, squashes and leans, hairs sway,
+   * flagella swim, halos twinkle. Leave it out for the still germ (identical to before).
+   */
+  t?: number;
 }
 
 export interface Germ2 {
@@ -35,6 +42,8 @@ export interface Germ2 {
   eyes: Eye[];
   /** body field in body units (negative inside), after fitting */
   field: (x: number, y: number) => number;
+  /** body → screen transform at this moment (identity when still): screen = rotate(rot) · scale(sx, sy) · body */
+  motion: { sx: number; sy: number; rot: number };
 }
 
 const SPAN = 1.45;
@@ -88,8 +97,32 @@ export function germ2(seed: number, genome: Genome = rollGenome(seed), o: Germ2O
   const ns = geneSeed(seed, 'edge') % 1000003;
   const pattern = makePattern(genome.pattern, ps, two, stream(seed, 'pattern'), field, eyes).fn;
 
+  // ---- motion (only when o.t is given): squash/stretch + lean + a wave running round the edge
+  const T = o.t;
+  const anim = T != null;
+  const mr = stream(seed, 'motion');
+  const p1 = mr() * 6.283;
+  const p2 = mr() * 6.283;
+  const sp = 0.8 + mr() * 0.6;
+  const sx = anim ? 1 + 0.03 * Math.sin(1.3 * T * sp) : 1;
+  const sy = anim ? 1 - 0.026 * Math.sin(1.3 * T * sp) : 1;
+  const rot = anim ? 0.06 * Math.sin(0.7 * T + p1) : 0;
+  const cr = Math.cos(rot);
+  const sr = Math.sin(rot);
+  /** screen point → body point (the pattern and eyes ride along with the body) */
+  const toBody = (x: number, y: number): [number, number] => (anim ? [(x * cr + y * sr) / sx, (-x * sr + y * cr) / sy] : [x, y]);
+  const wobble = (x: number, y: number) =>
+    0.045 * (0.6 * Math.sin(3 * Math.atan2(y, x) + 1.7 * T! + p1) + 0.4 * Math.sin(2 * Math.atan2(y, x) - 1.1 * T! + p2)) * Math.min(1, Math.hypot(x, y) / 0.6);
+  const fieldT = anim
+    ? (x: number, y: number) => {
+        const [bx, by] = toBody(x, y);
+        return field(bx, by) + wobble(bx, by);
+      }
+    : field;
+  const twinkle = anim ? Math.floor(T * 3) * 7 : 0;
+
   const unit = (2 * SPAN) / N;
-  const G: Grid = { N, span: SPAN, unit, sd: new Float32Array(N * N), g: new Uint8Array(N * N), field };
+  const G: Grid = { N, span: SPAN, unit, sd: new Float32Array(N * N), g: new Uint8Array(N * N), field: fieldT };
   const sf = genome.surface;
   const band = sf === 4 ? 0.1 : 0.07;
   const bandP = sf === 4 ? 0.03 : 0.12;
@@ -100,19 +133,20 @@ export function germ2(seed: number, genome: Genome = rollGenome(seed), o: Germ2O
     for (let i = 0; i < N; i++) {
       const x = ((i + 0.5) / N * 2 - 1) * SPAN;
       const k = j * N + i;
-      const s = field(x, y) + (noise(x * 6, y * 6, ns) - 0.5) * edge;
+      const [bx, by] = toBody(x, y);
+      const s = fieldT(x, y) + (noise(bx * 6, by * 6, ns) - 0.5) * edge;
       G.sd[k] = s;
       let v = 0;
       if (s < 0) {
         const fine = hash(i, j, ps + 11);
-        v = -s < band ? (fine > bandP ? 1 : 0) : pattern(x, y, i, j, -s);
-        const ev = eyeCell(eyes, x, y);
+        v = -s < band ? (fine > bandP ? 1 : 0) : pattern(bx, by, i, j, -s);
+        const ev = eyeCell(eyes, bx, by, !o.livePupils);
         if (ev >= 0) v = ev;
       } else if (sf === 5 && s > 0.045 && s < 0.095) {
         v = hash(i, j, ss + 21) > 0.08 ? 1 : 0; // Double Wall: second skin
       } else if (sf === 6 && s < 0.45) {
         const p = 0.2 * (1 - s / 0.45) ** 2; // Halo: scattered pixels
-        const h = hash(i, j, ss + 20);
+        const h = hash(i, j, ss + 20 + twinkle);
         if (h < p) v = 1;
         else if (two && h > 1 - p * 0.3) v = 2;
       }
@@ -120,7 +154,7 @@ export function germ2(seed: number, genome: Genome = rollGenome(seed), o: Germ2O
     }
   }
 
-  drawSurface(sf, G, ss, hair, chaos, shape.face);
+  drawSurface(sf, G, ss, hair, chaos, shape.face, T);
 
   for (let k = 0; k < N * N; k++) {
     if (G.g[k] !== 0 || G.sd[k] < 0) continue;
@@ -140,6 +174,7 @@ export function germ2(seed: number, genome: Genome = rollGenome(seed), o: Germ2O
     inks,
     eyes,
     field,
+    motion: { sx, sy, rot },
   };
 }
 

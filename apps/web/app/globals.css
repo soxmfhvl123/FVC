@@ -664,3 +664,9 @@ svg {
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+.fvc-fill {
+  display: block;
+  width: 100%;
+  height: 100%;
+}

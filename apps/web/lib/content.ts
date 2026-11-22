@@ -49,6 +49,8 @@ export interface QueueTrack {
   phase?: 'FEVER' | 'DORMANT';
   hidden?: boolean;
   label?: string;
+  /** germ engine of the strain (seed titles draw with it) */
+  engine?: 1 | 2;
 }
 
 export interface Strain {
@@ -84,11 +86,19 @@ export interface Strain {
 
 export type VinylBase = 'smoke' | 'clear' | 'black' | 'white' | 'silver';
 export type VinylPalette = 'outbreak' | 'photocopy' | 'riso' | 'acid';
-export interface Poster {
+/** A side poster: a looping clip (+ still), or a live germ grown from a seed and genome code. */
+export type Poster = VideoPoster | GermPoster;
+export interface VideoPoster {
   video: string;
   still: string;
   alt: string;
 }
+export interface GermPoster {
+  /** engine v2 germ: seed + genome code (e.g. "B7-S0-E3St-P2-R0") + spot ink */
+  germ: { seed: number; g: string; spot: string };
+  alt: string;
+}
+export const isGermPoster = (p: Poster): p is GermPoster => 'germ' in p;
 
 export interface Outbreak {
   id: string;
@@ -164,7 +174,7 @@ export function strainQueue(s: Strain): QueueTrack[] {
   const side = (name: 'A' | 'B', tracks: Track[]) =>
     tracks
       .filter((t) => t.audio)
-      .map((t) => ({ src: t.audio!, title: t.title, no: t.no, side: name, strainId: s.id, carrier: s.carrier, incubation: t.incubation, seed: t.seed, phase: t.phase, hidden: t.hidden, label: t.label }));
+      .map((t) => ({ src: t.audio!, title: t.title, no: t.no, side: name, strainId: s.id, carrier: s.carrier, incubation: t.incubation, seed: t.seed, phase: t.phase, hidden: t.hidden, label: t.label, engine: s.engine }));
   return [...side('A', s.sideA), ...side('B', s.sideB)];
 }
 

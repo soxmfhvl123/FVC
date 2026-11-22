@@ -77,3 +77,15 @@ Plan: `docs/fvc-lab-v2.md`. Contact sheet: `docs/lab-v2/contact-sheet-9-bodies.j
 - New optional content fields: `track.bpm` (BPM column shows when any track has one; B4 is beatless → "—"), `sideTitles` (full side headings), `posters` (side posters: looping muted mp4 + still jpg), `vinyl.label: "text"` (type-only paper label in coral, one record per side).
 - Pressing Plant gains a `silver` base and an `Acid` splat palette (acid green + metal greys) for this pressing.
 - Side posters come from the two Midjourney GIFs (320 px), converted to H.264 at 640 px with nearest-neighbour scaling. They play only on screen and stay on the still frame with reduced motion.
+
+## Update — quiet shell + live Germinator (2026-11-23)
+
+- Home, Releases and release pages use the quiet shell (`components/site/`): grey paper, serif italic names, DM Mono numbers, one coral dot. Home = latest record (title, one line, Play, the two side posters as overlapping sleeves, small live-eyed germ) → tracks → catalogue rows → Lab list. Header and footer are one line each on every page. Old home sections (banners, ticker, manifesto, mini lab, spread meter, dictionary) are no longer used.
+- Germinator output and germ covers are alive (`components/lab/LiveGerm.tsx`): the engine redraws the bitmap every frame with `germ2(..., { t })` — body edge wobbles, squashes and leans, fur sways, cilia ripple, flagella swim, halos twinkle (10 fps, 7 above N 110, 5 above N 140). It blinks at uneven gaps (sometimes twice) and pupils follow the pointer or wander. Without `t` the engine output is unchanged. Pupils come from `germ2(..., { livePupils: true })` and are drawn as pixel discs clipped under eyelids; spiral (Dizzy) pupils stay baked. Reduced motion or off screen = the exact still germ.
+
+## Update — FVC-002 v2: RAVE / BEDROOM, live germ covers (2026-11-23)
+
+- FVC-002 is a 7-track 12": This Side A — RAVE (BLEEP, HARDCORE CARRIER, PIRATE, SUNRISE), That Side B — BEDROOM (#0417, #2203, #3009). B4 #0002 was dropped. Audio `/audio/fvc-002/a1–b3.mp3`; the old six-track files left the site.
+- `"engine": 2`. Posters can now be live germs: `posters.X.germ = { seed, g, spot }` (engine v2 genome code). Side A: seed 1991 `B7-S0-E3St-P2-R0` acid; side B: seed 1994 `B5-S4-E1Sl-P4-R0` cobalt. They breathe, blink and look around (`LiveGerm`), still with reduced motion.
+- Seed titles in engine-2 strains roll a full genome from the seed, so each number is its own species (TrackButton). Catalogue thumbs and the OG card draw the side A germ.
+- FVC-001 covers are live germs too (photo posters removed): side A seed 1987 `B0-S0-E2Cu-P0-R0` coral (the original Ttung-gyun shape, for the birthplace record), side B seed 1988 `B2-S5-E1Cu-P2-R0` cobalt (upright double-walled capsule, one eye). `"engine": 2`.

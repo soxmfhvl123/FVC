@@ -1,6 +1,7 @@
 'use client';
 
-import { color } from '@fvc/engine';
+import { color, germ2, rollGenome } from '@fvc/engine';
+import { useMemo } from 'react';
 import { Germ } from '@/components/fvc/Germ';
 import type { QueueTrack } from '@/lib/content';
 import { trackName } from '@/lib/format';
@@ -14,6 +15,18 @@ const PHASE_DOT = { FEVER: color.spot, DORMANT: '#8F8E8A' } as const;
  * Tracks with a seed show their germ and #number instead of a title (FVC-002);
  * hidden tracks read #???? until they have been played.
  */
+/** A seed title's germ: engine v2 strains roll a full genome from the seed, so every number is its own species. */
+function SeedGerm({ seed, engine }: { seed: number; engine?: 1 | 2 }) {
+  const G = useMemo(() => (engine === 2 ? germ2(seed, rollGenome(seed), { N: 56, dust: 0 }) : null), [seed, engine]);
+  if (!G) return <Germ seed={seed} N={44} dust={0} spot={color.spot} width={32} height={32} />;
+  return (
+    <svg viewBox="0 0 300 300" width={32} height={32} aria-hidden="true">
+      <path d={G.spot} fill={color.spot} />
+      <path d={G.ink} fill={color.ink} />
+    </svg>
+  );
+}
+
 export function TrackButton({ queue, index }: { queue: QueueTrack[]; index: number }) {
   const p = usePlayer();
   const t = queue[index];
@@ -31,7 +44,7 @@ export function TrackButton({ queue, index }: { queue: QueueTrack[]; index: numb
         name
       ) : (
         <span className={s.seedTitle} aria-hidden="true">
-          {t.hidden && !revealed ? <span className={s.seedUnknown}>?</span> : <Germ seed={t.seed} N={44} dust={0} spot={color.spot} width={32} height={32} />}
+          {t.hidden && !revealed ? <span className={s.seedUnknown}>?</span> : <SeedGerm seed={t.seed} engine={t.engine} />}
           <span className="fvc-mono">{name}</span>
         </span>
       )}
