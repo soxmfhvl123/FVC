@@ -112,15 +112,17 @@
   position: absolute;
   margin: 0;
 }
+.sleeveA,
+.sleeveB {
+  width: 57%;
+}
 .sleeveA {
   left: 0;
   top: 0;
-  width: 66%;
 }
 .sleeveB {
   right: 0;
   bottom: 0;
-  width: 48%;
 }
 .sleeveA figcaption,
 .sleeveB figcaption {
