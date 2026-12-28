@@ -11,7 +11,9 @@ export function layWord(text: string, hw: number, hh: number): { food: Food; zoo
   g.font = FONT;
   // letters sit GAP em apart so that neighbours do not grow together
   const GAP = 0.09;
-  const width = (t: string) => g.measureText(t).width + (t.length - 1) * GAP * 100;
+  // letter by letter, as they are drawn: measuring the whole word would count the kerning
+  const plain = (t: string) => [...t].reduce((a, ch) => a + g.measureText(ch).width, 0);
+  const width = (t: string) => plain(t) + (t.length - 1) * GAP * 100;
   const LEAD = 0.92;
   const words = text.trim().split(/\s+/).filter(Boolean);
   const W0 = hw * 1.8;
@@ -41,7 +43,7 @@ export function layWord(text: string, hw: number, hh: number): { food: Food; zoo
   best.lines.forEach((l, i) => {
     const gap = GAP * em * R;
     const y = h / 2 + (0.35 + (i - (best.lines.length - 1) / 2) * LEAD) * em * R;
-    let x = (w - g.measureText(l).width - (l.length - 1) * gap) / 2;
+    let x = (w - plain(l) - (l.length - 1) * gap) / 2;
     for (const ch of l) {
       g.fillText(ch, x, y);
       x += g.measureText(ch).width + gap;

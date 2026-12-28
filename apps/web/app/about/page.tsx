@@ -5,7 +5,7 @@ import { CultureCanvas } from '@/components/culture/CultureCanvas';
 import { TopBar } from '@/components/fvc/TopBar';
 import { Dictionary } from '@/components/home/Dictionary';
 import { site } from '@/lib/content';
-import { cultureUri, SPECIES_IDS, SPECIES_INFO } from '@/lib/still';
+import { CORE_SPECIES, cultureUri, SPECIES_INFO } from '@/lib/still';
 import s from './about.module.css';
 
 export const metadata: Metadata = {
@@ -75,7 +75,7 @@ export default function AboutPage() {
             <span>Habitat: headphones, car speakers, your ears</span>
           </div>
           <div className={s.sheet}>
-            {SPECIES_IDS.map((sp, i) => (
+            {CORE_SPECIES.map((sp, i) => (
               <figure key={sp} className={s.specimen}>
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img src={cultureUri({ seed: 23 + i, species: sp, spot: color.grey })} alt="" style={{ width: '100%' }} />

@@ -1,6 +1,6 @@
 import { color } from '@fvc/engine';
 import type { CulturePoster } from './content';
-import { COVER_VIEW, coverCulture, Culture, culturePath, dishFood, type Food, SPECIES, type SpeciesId } from './culture';
+import { COVER_VIEW, coverCulture, Culture, culturePath, dishFood, type Food, isSolid, penWidth, SPECIES, type SpeciesId } from './culture';
 
 /* Cultures as SVG: thumbs, social cards, goods, records, downloads. No hooks, no DOM. */
 
@@ -15,7 +15,7 @@ const box = `${-COVER_VIEW} ${-COVER_VIEW} ${COVER_VIEW * 2} ${COVER_VIEW * 2}`;
 /** The colony fully grown, as SVG markup (thumbs, social cards). */
 export function cultureStill({ seed, species, spot }: CulturePoster['culture']) {
   const c = coverCulture(seed, species).run(20);
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${box}"><path d="M${-COVER_VIEW} ${-COVER_VIEW}h${COVER_VIEW * 2}v${COVER_VIEW * 2}h${-COVER_VIEW * 2}z" fill="${spot}"/><path d="${culturePath(c)}" fill="none" stroke="${coverInks(spot).body}" stroke-width="${SPECIES[species].r * 1.8}" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${box}"><path d="M${-COVER_VIEW} ${-COVER_VIEW}h${COVER_VIEW * 2}v${COVER_VIEW * 2}h${-COVER_VIEW * 2}z" fill="${spot}"/><path d="${culturePath(c)}" fill="${isSolid(SPECIES[species]) ? coverInks(spot).body : 'none'}" stroke="${coverInks(spot).body}" stroke-width="${penWidth(SPECIES[species])}" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
 }
 export const cultureUri = (c: CulturePoster['culture']) => `data:image/svg+xml;base64,${btoa(cultureStill(c))}`;
 
@@ -28,14 +28,24 @@ export const SPECIES_INFO: Record<SpeciesId, { name: string; note: string }> = {
   spirillum: { name: 'Spirillum', note: 'Corkscrews about' },
   chain: { name: 'Chain', note: 'Beads that never let go' },
   filament: { name: 'Filament', note: 'Long threads, in bundles' },
+  square: { name: 'Square', note: 'Tiles the plate' },
+  star: { name: 'Star', note: 'Five arms' },
+  ring: { name: 'Ring', note: 'Nothing in the middle' },
+  fork: { name: 'Fork', note: 'Splits at one end' },
+  club: { name: 'Club', note: 'A drumstick' },
+  comet: { name: 'Comet', note: 'Drags a tail' },
+  pili: { name: 'Pili', note: 'Hair all over' },
+  spring: { name: 'Spring', note: 'Coiled tight' },
 };
 export const SPECIES_IDS = Object.keys(SPECIES_INFO) as SpeciesId[];
+/** The first six: numbered tracks pick from these, so adding species never changes a published one. */
+export const CORE_SPECIES = SPECIES_IDS.slice(0, 6);
 
-export const stroke = (species: SpeciesId) => ({ fill: 'none', strokeWidth: SPECIES[species].r * 1.8, strokeLinecap: 'round', strokeLinejoin: 'round' }) as const;
+export const stroke = (species: SpeciesId) => ({ fill: 'none', strokeWidth: penWidth(SPECIES[species]), strokeLinecap: 'round', strokeLinejoin: 'round' }) as const;
 
 /** A small colony, for a track that is only a number. */
 export function seedPath(seed: number) {
-  const species = SPECIES_IDS[Math.floor(seed / 7) % SPECIES_IDS.length];
+  const species = CORE_SPECIES[Math.floor(seed / 7) % CORE_SPECIES.length];
   const c = new Culture({ seed, species, food: dishFood(10, seed), hw: 15, hh: 15, max: 80, founders: 4 }).run(16);
   return { species, d: culturePath(c) };
 }

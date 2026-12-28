@@ -4,7 +4,10 @@
  * Pure and seeded (same seed + same steps = same colony), so the build can run it for stills.
  * Units: a cell of the plain species is 2 wide.
  */
-export type SpeciesId = 'rod' | 'coccus' | 'vibrio' | 'spirillum' | 'chain' | 'filament';
+export type SpeciesId =
+  | 'rod' | 'coccus' | 'vibrio' | 'spirillum' | 'chain' | 'filament'
+  | 'square' | 'star' | 'ring' | 'fork' | 'club' | 'comet' | 'pili' | 'spring';
+export type Shape = 'capsule' | 'square' | 'star' | 'fork' | 'ring' | 'club';
 
 export interface Species {
   /** radius */
@@ -21,6 +24,14 @@ export interface Species {
   wave: number;
   /** pinches along the body, 0–1 */
   bead: number;
+  /** corkscrew turns, radians per unit (1.25 when absent) */
+  freq?: number;
+  /** outline of the body; the simulation always sees a capsule */
+  shape?: Shape;
+  /** length of a whipping tail */
+  tail?: number;
+  /** length of the hairs all round */
+  hair?: number;
 }
 
 export const SPECIES: Record<SpeciesId, Species> = {
@@ -30,6 +41,14 @@ export const SPECIES: Record<SpeciesId, Species> = {
   spirillum: { r: 0.75, divide: 8, growth: 0.36, creep: 9, bend: 0, wave: 1.15, bead: 0 },
   chain: { r: 1.35, divide: 9.5, growth: 0.36, creep: 3, bend: 0, wave: 0, bead: 1 },
   filament: { r: 0.8, divide: 13, growth: 0.4, creep: 7, bend: 1.2, wave: 0, bead: 0 },
+  square: { r: 1.9, divide: 2.6, growth: 0.36, creep: 1.5, bend: 0, wave: 0, bead: 0, shape: 'square' },
+  star: { r: 2.1, divide: 1.5, growth: 0.36, creep: 2, bend: 0, wave: 0, bead: 0, shape: 'star' },
+  ring: { r: 2.1, divide: 2.2, growth: 0.36, creep: 2, bend: 0, wave: 0, bead: 0, shape: 'ring' },
+  fork: { r: 1.25, divide: 5, growth: 0.36, creep: 4, bend: 0, wave: 0, bead: 0, shape: 'fork' },
+  club: { r: 1.3, divide: 4.4, growth: 0.36, creep: 4, bend: 0, wave: 0, bead: 0, shape: 'club' },
+  comet: { r: 1.2, divide: 2.6, growth: 0.34, creep: 11, bend: 0, wave: 0, bead: 0, tail: 9 },
+  pili: { r: 2.4, divide: 3.6, growth: 0.32, creep: 2, bend: 0, wave: 0, bead: 0, hair: 1.5 },
+  spring: { r: 0.8, divide: 8, growth: 0.36, creep: 8, bend: 0, wave: 1.7, bead: 0, freq: 2.2 },
 };
 
 /** Signed distance to where the food is: negative = food. */
@@ -515,7 +534,63 @@ export const coverCulture = (seed: number, species: SpeciesId, aspect = 1) =>
 
 /* ---------- stills ---------- */
 
-/** One SVG path (axes; stroke it with round caps, width 2r) of a culture. */
+/** Closed outline (species drawn filled) rather than an axis to stroke. */
+export const isSolid = (sp: Species) => !!(sp.tail || sp.hair || sp.shape === 'square' || sp.shape === 'star' || sp.shape === 'club');
+/** Stroke width that goes with culturePath. */
+export const penWidth = (sp: Species) => (isSolid(sp) ? 0.3 : sp.r * (sp.shape === 'ring' ? 0.5 : sp.shape === 'fork' ? 1.4 : 1.8));
+
+/** The lines of one cell in its own frame, for species that are not a plain stroked axis. */
+function cellLines(sp: Species, l: number, id: number): number[][] {
+  const { r } = sp;
+  const oval = (r0: number, at = l, from = -l, n = 8) => {
+    const p: number[] = [];
+    for (let k = 0; k <= n; k++) p.push(at + r0 * Math.sin((k / n) * Math.PI), -r0 * Math.cos((k / n) * Math.PI));
+    for (let k = 0; k <= n; k++) p.push(from - r0 * Math.sin((k / n) * Math.PI), r0 * Math.cos((k / n) * Math.PI));
+    return [...p, p[0], p[1]];
+  };
+  if (sp.shape === 'square') {
+    const X = l + r * 0.8;
+    const Y = r * 0.8;
+    return [[X, -Y, X, Y, -X, Y, -X, -Y, X, -Y]];
+  }
+  if (sp.shape === 'star') {
+    const p: number[] = [];
+    for (let k = 0; k <= 40; k++) {
+      const a = (k / 40) * 6.2832;
+      const q = r * (0.7 + 0.42 * Math.cos(5 * a + id * 6.283));
+      p.push(Math.sign(Math.round(Math.cos(a) * 1e3)) * l + q * Math.cos(a), q * Math.sin(a));
+    }
+    return [p];
+  }
+  if (sp.shape === 'ring') return [oval(r * 0.7)];
+  if (sp.shape === 'fork') return [[-l, 0, l * 0.1, 0, l, r * 1.7], [l * 0.1, 0, l, -r * 1.7]];
+  if (sp.shape === 'club') return [oval(r * 0.55), oval(r * 1.15, l, l)];
+  const core = r * (sp.hair ? 0.6 : 0.9);
+  const out = [oval(core)];
+  if (sp.tail) {
+    // out and back again, so that a filled path adds no area
+    const p: number[] = [];
+    for (let k = 0; k <= 18; k++) {
+      const s = (k / 18) * sp.tail;
+      p.push(-l - r * 0.8 - s, Math.min(1, s / 3) * Math.sin(s * 1.5 + id * 6.283));
+    }
+    const back: number[] = [];
+    for (let k = p.length - 2; k >= 0; k -= 2) back.push(p[k], p[k + 1]);
+    out.push([...p, ...back]);
+  }
+  if (sp.hair) {
+    const n = Math.max(1, Math.round(l / 0.55));
+    for (let k = -n; k <= n; k++) for (const s of [-1, 1]) out.push([(k / n) * l, s * core, (k / n) * l + 0.25 * Math.sin(k * 2.3 + id * 9), s * (core + sp.hair)]);
+    for (let k = -3; k <= 3; k++)
+      for (const s of [-1, 1]) {
+        const a = k * 0.4;
+        out.push([s * (l + core * Math.cos(a)), core * Math.sin(a), s * (l + (core + sp.hair) * Math.cos(a)), (core + sp.hair) * Math.sin(a)]);
+      }
+  }
+  return out;
+}
+
+/** One SVG path of a culture: stroke it `penWidth` wide with round caps, and fill it when `isSolid`. */
 export function culturePath(c: Culture, only?: (i: number) => boolean): string {
   const { sp } = c;
   const f = (v: number) => v.toFixed(1);
@@ -524,7 +599,11 @@ export function culturePath(c: Culture, only?: (i: number) => boolean): string {
     if (only && !only(i)) continue;
     const ca = Math.cos(c.a[i]);
     const sa = Math.sin(c.a[i]);
-    const k = sp.wave ? Math.ceil(c.l[i] * 3) + 2 : sp.bend ? 6 : 1;
+    if (sp.shape || sp.tail || sp.hair) {
+      for (const p of cellLines(sp, c.l[i], c.id[i])) for (let q = 0; q < p.length; q += 2) d += `${q ? 'L' : 'M'}${f(c.x[i] + ca * p[q] - sa * p[q + 1])} ${f(c.y[i] + sa * p[q] + ca * p[q + 1])}`;
+      continue;
+    }
+    const k = sp.wave ? Math.ceil((c.l[i] * 3 * (sp.freq ?? 1.25)) / 1.25) + 2 : sp.bend ? 6 : 1;
     for (let q = 0; q <= k; q++) {
       const u = c.l[i] * ((2 * q) / k - 1);
       const v = centreline(sp, u, c.l[i], c.id[i]);
@@ -537,4 +616,4 @@ export function culturePath(c: Culture, only?: (i: number) => boolean): string {
 
 /** Sideways offset of the body at `u` along its axis (same formula as the shader, at t = 0). */
 export const centreline = (sp: Species, u: number, l: number, id: number) =>
-  sp.bend * ((u * u) / ((l + sp.r) * (l + sp.r)) - 0.4) * (id > 0.5 ? 1 : -1) + sp.wave * Math.sin(u * 1.25 + id * 6.283);
+  sp.bend * ((u * u) / ((l + sp.r) * (l + sp.r)) - 0.4) * (id > 0.5 ? 1 : -1) + sp.wave * Math.sin(u * (sp.freq ?? 1.25) + id * 6.283);

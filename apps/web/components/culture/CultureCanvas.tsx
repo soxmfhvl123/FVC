@@ -4,18 +4,34 @@ import { useEffect, useRef } from 'react';
 import { subscribeLevels } from '@/components/player/PlayerProvider';
 import { coverCulture, Culture, dishFood, fvcFood, type SpeciesId } from '@/lib/culture';
 import { useInView, useReducedMotion } from '@/lib/hooks';
+import type { EffectId } from './effects';
 import { CultureView, type Look, TrackView } from './view';
 import { layWord } from './word';
 
 const rgb = (hex: string) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255) as [number, number, number];
 
-type Props =
+type Props = {
+  effect?: EffectId;
+  /** every change of `shots` saves the picture as a PNG called `file` */
+  shots?: number;
+  file?: string;
+} & (
   | { kind: 'fvc'; seed: number; ink: string; className?: string; label: string }
   /** with `body` and `dust` the cells are solid, for a coloured ground */
   | { kind: 'word'; seed: number; ink: string; text: string; species: SpeciesId; body?: string; dust?: string; className?: string; label: string }
   /** `plant`: a click drops a cell; every change of `drops` drops one somewhere */
   | { kind: 'dish'; seed: number; ink: string; species: SpeciesId; plant?: boolean; drops?: number; className?: string; label: string }
-  | { kind: 'cover'; seed: number; species: SpeciesId; body: string; dust: string; ink?: string; className?: string };
+  | { kind: 'cover'; seed: number; species: SpeciesId; body: string; dust: string; ink?: string; className?: string }
+);
+
+export function download(name: string, blob: Blob) {
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = name;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
 
 /**
  * A growing culture on a canvas. 'fvc' and 'word' grow into letters, 'dish' is an open plate you
@@ -30,7 +46,9 @@ export function CultureCanvas(p: Props) {
   const inView = useInView(box);
   const running = useRef(false);
   const wake = useRef<() => void>(() => {});
-  const { kind, seed } = p;
+  const { kind, seed, effect = 'none', shots = 0, file = 'fvc' } = p;
+  const fx = useRef<EffectId>(effect);
+  const redraw = useRef<() => void>(() => {});
   const species = p.kind === 'fvc' ? 'rod' : p.species;
   const text = p.kind === 'word' ? p.text : '';
   const plant = p.kind === 'dish' && !!p.plant;
@@ -52,6 +70,13 @@ export function CultureCanvas(p: Props) {
     if (!el || !cv) return;
     const dark = kind !== 'cover';
     let gone = false;
+    const paint = () => {
+      view?.draw(dpr, c.drive, fx.current);
+      // folded pictures have no boxes to draw
+      if (fx.current === 'mirror') over.current?.getContext('2d')?.clearRect(0, 0, w * dpr, h * dpr);
+      else track?.draw(w, h, dpr);
+    };
+    redraw.current = paint;
     const look: Look = !solid
       ? { body: rgb(body), dust: rgb(dust), fill: 0.07, rim: 0.3, grain: 0.95, per: 96 }
       : { body: rgb(body), dust: rgb(dust), fill: 1, rim: 0, grain: 0.95, per: dark ? 22 : 150 };
@@ -107,8 +132,7 @@ export function CultureCanvas(p: Props) {
       const g = ink && !tiny ? over.current?.getContext('2d') : null;
       if (!g) over.current?.getContext('2d')?.clearRect(0, 0, w * dpr, h * dpr);
       track = g ? new TrackView(g, c, ink, getComputedStyle(document.documentElement).getPropertyValue('--fvc-font-mono') || 'monospace') : null;
-      view?.draw(dpr);
-      track?.draw(w, h, dpr);
+      paint();
       if (running.current) wake.current();
     };
 
@@ -119,8 +143,7 @@ export function CultureCanvas(p: Props) {
       last = now;
       c.drive += (drive - c.drive) * 0.25;
       c.step(dt);
-      view.draw(dpr, c.drive);
-      track?.draw(w, h, dpr);
+      paint();
       raf = requestAnimationFrame(frame);
     };
     wake.current = () => {
@@ -158,8 +181,7 @@ export function CultureCanvas(p: Props) {
       const r = Math.sqrt(Math.random()) * Math.min(c.o.hw, c.o.hh) * 0.65;
       c.plant(x ?? Math.cos(a) * r, y ?? Math.sin(a) * r);
       if (reduce) c.run(8);
-      view?.draw(dpr);
-      track?.draw(w, h, dpr);
+      paint();
     };
     const leave = () => {
       if (c) c.poke.on = false;
@@ -170,6 +192,7 @@ export function CultureCanvas(p: Props) {
     return () => {
       gone = true;
       planter.current = () => {};
+      redraw.current = () => {};
       cancelAnimationFrame(raf);
       clearTimeout(to);
       ro.disconnect();
@@ -181,6 +204,32 @@ export function CultureCanvas(p: Props) {
       wake.current = () => {};
     };
   }, [kind, seed, species, solid, body, dust, ink, text, plant, reduce]);
+
+  useEffect(() => {
+    fx.current = effect;
+    redraw.current();
+  }, [effect]);
+
+  useEffect(() => {
+    const cv = gl.current;
+    if (!shots || !cv) return;
+    redraw.current(); // the drawing buffer is only readable right after a draw
+    const out = document.createElement('canvas');
+    out.width = cv.width;
+    out.height = cv.height;
+    const g = out.getContext('2d')!;
+    for (let el: HTMLElement | null = box.current; el; el = el.parentElement) {
+      const bg = getComputedStyle(el).backgroundColor;
+      if (bg === 'transparent' || bg === 'rgba(0, 0, 0, 0)') continue;
+      g.fillStyle = bg;
+      g.fillRect(0, 0, out.width, out.height);
+      break;
+    }
+    g.drawImage(cv, 0, 0);
+    if (over.current) g.drawImage(over.current, 0, 0);
+    out.toBlob((b) => b && download(`${file}.png`, b));
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- one picture per press
+  }, [shots]);
 
   useEffect(() => {
     if (drops) planter.current();

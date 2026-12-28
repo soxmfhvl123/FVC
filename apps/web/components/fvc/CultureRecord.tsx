@@ -1,5 +1,5 @@
 import { color } from '@fvc/engine';
-import type { SpeciesId } from '@/lib/culture';
+import { isSolid, SPECIES, type SpeciesId } from '@/lib/culture';
 import { discPaths, SPECIES_INFO, stroke } from '@/lib/still';
 import { type BaseName, type PalName, VINYL_BASES, vinylColours } from './Vinyl';
 
@@ -22,7 +22,7 @@ export function CultureRecord({ seed, species, base, pal, label }: { seed: numbe
       </clipPath>
       <g clipPath="url(#rec-edge)">
       {discPaths(seed, species, 4).map((d, i) => (
-        <path key={i} suppressHydrationWarning d={d} stroke={c[i]} {...stroke(species)} />
+        <path key={i} suppressHydrationWarning d={d} stroke={c[i]} {...stroke(species)} fill={isSolid(SPECIES[species]) ? c[i] : 'none'} />
       ))}
       </g>
       {[92, 80, 68, 56, 46].map((r) => (
