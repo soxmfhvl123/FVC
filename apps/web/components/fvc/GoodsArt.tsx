@@ -1,127 +1,69 @@
 import { color } from '@fvc/engine';
-import { barcodePath } from '@fvc/engine';
-import { germPaths } from './Germ';
-import { vinylPaths } from './Vinyl';
+import { COVER_VIEW as V, coverCulture, Culture, culturePath, fvcFood, type SpeciesId } from '@/lib/culture';
+import { discPaths, stroke } from '@/lib/still';
 
-const INFO = 'Instrument Sans, sans-serif';
+const full = { display: 'block', width: '100%', height: 'auto' } as const;
+const letters = (w: number, h: number, seed: number) => culturePath(new Culture({ seed, species: 'rod', food: fvcFood(w, h), hw: w / 2 + 4, hh: h / 2 + 4, max: 900, founders: 20 }).run(24));
 
-/** Kit tile 04: colony repeat pattern (tote / sleeve). */
-export function PatternArt() {
-  const a = germPaths(5, { N: 40, two: false, dust: 0 });
-  const b = germPaths(9, { N: 40, dust: 0 });
+/** Tote: FVC grown in bacteria, one ink on natural cloth. */
+export function ToteArt() {
   return (
-    <svg viewBox="0 0 500 500" role="img" aria-label="Repeat pattern of bitmap germs on acid green" style={{ display: 'block', width: '100%', height: 'auto' }}>
-      <defs>
-        <pattern id="kp" width="120" height="120" patternUnits="userSpaceOnUse" patternTransform="rotate(-10)">
-          <svg x="2" y="2" width="70" height="70" viewBox="0 0 300 300">
-            <path d={a.ink} fill={color.ink} />
-          </svg>
-          <svg x="62" y="58" width="58" height="58" viewBox="0 0 300 300">
-            <path d={b.spot} fill={color.magenta} />
-            <path d={b.ink} fill={color.ink} />
-          </svg>
-        </pattern>
-      </defs>
+    <svg viewBox="0 0 500 500" role="img" aria-label="Tote bag printed with the letters FVC grown out of bacteria" style={full}>
       <rect width="500" height="500" fill={color.acid} />
-      <rect width="500" height="500" fill="url(#kp)" />
-      <rect x="24" y="440" width="282" height="36" fill={color.ink} />
-      <text x="36" y="464" fontFamily={INFO} fontWeight="800" fontSize="13" letterSpacing="3" fill={color.acid}>
-        COLONY REPEAT ▮ TOTE / SLEEVE
-      </text>
+      <path d="M190 150C190 20 310 20 310 150" fill="none" stroke={color.white} strokeWidth="15" />
+      <path d="M96 140H404L416 462H84Z" fill={color.white} />
+      <g transform="translate(250 304) scale(1.72)">
+        <path d={letters(160, 76, 11)} stroke={color.ink} {...stroke('rod')} />
+      </g>
     </svg>
   );
 }
 
-/** Kit tile 12: splatter slipmat with a germ label and a text ring. */
-export function SlipmatArt({ seed = 12, spot = color.spot }: { seed?: number; spot?: string }) {
-  const vy = vinylPaths(seed);
-  const sm = germPaths(23, { N: 80, dust: 0 });
+/** Slipmat: a swarm of corkscrews round the spindle. */
+export function SlipmatArt() {
   return (
-    <svg viewBox="0 0 500 500" role="img" aria-label="Slipmat with a splatter pattern, a bitmap germ at the centre and a text ring" style={{ display: 'block', width: '100%', height: 'auto' }}>
-      <defs>
-        <path id="k-ring2" d="M250 250 m-150 0 a150 150 0 1 1 300 0 a150 150 0 1 1 -300 0" />
-      </defs>
+    <svg viewBox="0 0 500 500" role="img" aria-label="Black slipmat covered in white corkscrew bacteria" style={full}>
       <rect width="500" height="500" fill={color.red} />
-      <circle cx="250" cy="250" r="214" fill="#2A2A2A" />
-      <svg x="36" y="36" width="428" height="428" viewBox="0 0 300 300">
-        <path d={vy.groove} fill="#000000" opacity="0.3" />
-        <path d={vy.c1} fill={color.ink} />
-        <path d={vy.c2} fill={spot} />
-        <path d={vy.c3} fill={color.acid} />
-        <path d={vy.c4} fill={color.white} />
-      </svg>
-      <text fontFamily={INFO} fontWeight="800" fontSize="17" letterSpacing="5" fill={color.white}>
-        <textPath href="#k-ring2">FAT VIRUS CARRIER RECORDS ▮ 33⅓ RPM ▮ PLAY LOUD ▮ </textPath>
-      </text>
-      <circle cx="250" cy="250" r="118" fill={color.white} />
-      <svg x="150" y="150" width="200" height="200" viewBox="0 0 300 300">
-        <path d={sm.spot} fill={spot} />
-        <path d={sm.ink} fill={color.ink} />
-      </svg>
-      <circle cx="250" cy="250" r="6" fill={color.red} stroke={color.ink} strokeWidth="2" />
+      <g transform="translate(250 250) scale(2.2)">
+        <circle r="100" fill={color.ink} />
+        <path d={discPaths(12, 'spirillum', 1, 6, 97)[0]} stroke={color.white} {...stroke('spirillum')} />
+        <circle r="2.6" fill={color.red} />
+      </g>
     </svg>
   );
 }
 
-/** Kit tile 07: sticker sheet. */
-export function StickersArt({ spot = color.spot }: { spot?: string }) {
-  const st = germPaths(150, { N: 56, two: false, dust: 0 });
+/** Sticker sheet: one species each, and the name. */
+export function StickersArt() {
+  const round: [SpeciesId, number, number, number, number, string, string][] = [
+    ['coccus', 131, 128, 98, 5, color.ink, color.white],
+    ['vibrio', 369, 128, 98, 417, color.yellow, color.ink],
+    ['filament', 131, 372, 98, 1994, color.cobalt, color.white],
+    ['spirillum', 369, 372, 98, 1991, color.acid, color.ink],
+  ];
   return (
-    <svg viewBox="0 0 500 520" role="img" aria-label="Sticker sheet: grain oval, contagious seal, glitch label, catch it pill and barcode" style={{ display: 'block', width: '100%', height: 'auto' }}>
+    <svg viewBox="0 0 500 500" role="img" aria-label="Sticker sheet: four round stickers with four kinds of bacteria, and an FVC sticker" style={full}>
       <defs>
-        <clipPath id="k-ov1">
-          <ellipse cx="0" cy="0" rx="110" ry="58" />
+        <clipPath id="g-st">
+          <circle r={V} />
         </clipPath>
-        <path id="k-ring" d="M0 0 m-62 0 a62 62 0 1 1 124 0 a62 62 0 1 1 -124 0" />
       </defs>
-      <rect width="500" height="520" fill={color.magenta} />
-      <g transform="translate(170 120) rotate(-8)">
-        <ellipse rx="118" ry="66" fill={color.white} />
-        <g clipPath="url(#k-ov1)">
-          <rect x="-110" y="-58" width="220" height="116" filter="url(#fvc-bitnoise)" />
+      <rect width="500" height="500" fill={color.magenta} />
+      {round.map(([sp, x, y, r, seed, ground, body]) => (
+        <g key={sp} transform={`translate(${x} ${y})`}>
+          <circle r={r + 9} fill={color.white} />
+          <g transform={`scale(${r / V})`} clipPath="url(#g-st)">
+            <circle r={V} fill={ground} />
+            <path d={culturePath(coverCulture(seed, sp).run(18))} stroke={body} {...stroke(sp)} />
+          </g>
         </g>
-        <ellipse rx="110" ry="58" fill="none" stroke={color.ink} strokeWidth="3" />
-        <rect x="-78" y="-22" width="156" height="44" fill={color.ink} />
-        <text y="15" textAnchor="middle" fontFamily="Archivo, sans-serif" fontWeight="900" fontStretch="125%" fontSize="38" fill={color.white}>
-          FVC
-        </text>
-      </g>
-      <g transform="translate(370 160) rotate(12)">
-        <circle r="96" fill={color.white} />
-        <circle r="88" fill={color.ink} />
-        <text fontFamily={INFO} fontWeight="800" fontSize="13" letterSpacing="3" fill={color.white}>
-          <textPath href="#k-ring">HIGHLY CONTAGIOUS ▮ NO KNOWN CURE ▮</textPath>
-        </text>
-        <svg x="-50" y="-50" width="100" height="100" viewBox="0 0 300 300">
-          <path d={st.ink} fill={color.white} />
-        </svg>
-      </g>
-      <g transform="translate(250 340) rotate(-4)">
-        <rect x="-212" y="-58" width="424" height="116" fill={color.white} />
-        <rect x="-204" y="-50" width="408" height="100" fill={color.ink} />
-        <text x="-190" y="18" fontFamily="Grenze Gotisch, serif" fontWeight="900" fontSize="64" fill={color.acid}>
-          Fat
-        </text>
-        <text x="-84" y="22" fontFamily="Archivo, sans-serif" fontWeight="900" fontStretch="62%" fontSize="72" fill="none" stroke={color.acid} strokeWidth="2">
-          SOUND
-        </text>
-        <text x="76" y="18" fontFamily="Instrument Serif, serif" fontStyle="italic" fontSize="64" fill={color.acid}>
-          inside
-        </text>
-      </g>
-      <g transform="translate(120 460) rotate(6)">
-        <rect x="-92" y="-30" width="184" height="60" rx="30" fill={color.white} />
-        <rect x="-86" y="-24" width="172" height="48" rx="24" fill={spot} stroke={color.ink} strokeWidth="3" />
-        <text y="8" textAnchor="middle" fontFamily={INFO} fontWeight="800" fontSize="20" fill={color.ink}>
-          CATCH IT ↗
-        </text>
-      </g>
-      <g transform="translate(360 460) rotate(-10)">
-        <rect x="-70" y="-34" width="140" height="68" fill={color.white} />
-        <path d={barcodePath(13, 120, 34)} transform="translate(-60 -24)" fill={color.ink} />
-        <text x="0" y="28" textAnchor="middle" fontFamily="DM Mono, monospace" fontSize="10" fill={color.ink}>
-          FVC-007 ▮ 0001
-        </text>
+      ))}
+      <g transform="translate(250 250) rotate(-8)">
+        <rect x="-116" y="-60" width="232" height="120" rx="60" fill={color.white} />
+        <rect x="-108" y="-52" width="216" height="104" rx="52" fill={color.ink} />
+        <g transform="scale(1.02)">
+          <path d={letters(150, 62, 3)} stroke={color.white} {...stroke('rod')} />
+        </g>
       </g>
     </svg>
   );

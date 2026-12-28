@@ -4,6 +4,7 @@ import { notFound } from 'next/navigation';
 import { Suspense } from 'react';
 import { Footer } from '@/components/fvc/Footer';
 import { TopBar } from '@/components/fvc/TopBar';
+import s from '@/components/lab/lab.module.css';
 import { LabTool } from '../LabTool';
 import { TOOLS } from '../tools';
 
@@ -15,7 +16,7 @@ export const dynamicParams = false;
 export async function generateMetadata({ params }: { params: Promise<{ tool: string }> }): Promise<Metadata> {
   const { tool } = await params;
   const t = TOOLS.find((x) => x.id === tool);
-  return t ? { title: `${t.name} — FVC Lab`, description: `${t.blurb} Every result has its own shareable link.` } : {};
+  return t ? { title: `${t.name} — FVC Lab`, description: `${t.blurb}` } : {};
 }
 
 export default async function ToolPage({ params }: { params: Promise<{ tool: string }> }) {
@@ -27,19 +28,14 @@ export default async function ToolPage({ params }: { params: Promise<{ tool: str
     <>
       <TopBar current="/lab" />
       <main id="main">
-        <div className="fvc-section-label" style={{ padding: '12px 18px', borderBottom: 'var(--fvc-rule)' }}>
-          <Link href="/lab">← FVC Lab</Link>
-          <span>The link in your address bar reproduces this exact result.</span>
-        </div>
         <Suspense>
-          <div style={{ borderBottom: 'var(--fvc-rule)' }}>
-            <LabTool id={t.id} sync headingLevel={1} />
-          </div>
+          <LabTool id={t.id} />
         </Suspense>
-        <nav aria-label="Other tools" className="fvc-grid2" style={{ borderBottom: 'var(--fvc-rule)' }}>
-          {others.map((o, i) => (
-            <Link key={o.id} href={`/lab/${o.id}`} className="fvc-navcell fvc-inv" style={{ borderRight: i % 2 === 0 ? 'var(--fvc-rule)' : undefined, fontSize: 22, fontWeight: 500 }}>
-              {o.name} — <span className="fvc-serif">{o.blurb}</span>
+        <nav aria-label="Other tools" className={s.others}>
+          <Link href="/lab">Lab</Link>
+          {others.map((o) => (
+            <Link key={o.id} href={`/lab/${o.id}`}>
+              {o.name}
             </Link>
           ))}
         </nav>

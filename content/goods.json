@@ -3,21 +3,21 @@
     {
       "id": "QG-001",
       "name": "Colony tote",
-      "graphic": "pattern/colony-repeat",
+      "graphic": "culture/tote",
       "price": null,
       "url": null
     },
     {
       "id": "QG-002",
-      "name": "Splatter slipmat 12\"",
-      "graphic": "press/vinyl seed 12",
+      "name": "Slipmat 12\"",
+      "graphic": "culture/slipmat",
       "price": null,
       "url": null
     },
     {
       "id": "QG-003",
       "name": "Sticker sheet",
-      "graphic": "kit/07-stickers",
+      "graphic": "culture/stickers",
       "price": null,
       "url": null
     }

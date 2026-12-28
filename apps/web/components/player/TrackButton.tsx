@@ -1,10 +1,10 @@
 'use client';
 
-import { color, germ2, rollGenome } from '@fvc/engine';
+import { color } from '@fvc/engine';
 import { useMemo } from 'react';
-import { Germ } from '@/components/fvc/Germ';
 import type { QueueTrack } from '@/lib/content';
 import { trackName } from '@/lib/format';
+import { seedPath, stroke } from '@/lib/still';
 import { usePlayer } from './PlayerProvider';
 import s from './player.module.css';
 
@@ -12,17 +12,16 @@ const PHASE_DOT = { FEVER: color.spot, DORMANT: '#8F8E8A' } as const;
 
 /**
  * A track in a tracklist; plays (or pauses) it in the global queue.
- * Tracks with a seed show their germ and #number instead of a title (FVC-002);
+ * Tracks with a seed show their colony and #number instead of a title (FVC-002);
  * hidden tracks read #???? until they have been played.
  */
-/** A seed title's germ: engine v2 strains roll a full genome from the seed, so every number is its own species. */
-function SeedGerm({ seed, engine }: { seed: number; engine?: 1 | 2 }) {
-  const G = useMemo(() => (engine === 2 ? germ2(seed, rollGenome(seed), { N: 56, dust: 0 }) : null), [seed, engine]);
-  if (!G) return <Germ seed={seed} N={44} dust={0} spot={color.spot} width={32} height={32} />;
+/** A numbered track's colony: the number is the seed, so each has its own. */
+function SeedCulture({ seed }: { seed: number }) {
+  const { species, d } = useMemo(() => seedPath(seed), [seed]);
   return (
-    <svg viewBox="0 0 300 300" width={32} height={32} aria-hidden="true">
-      <path d={G.spot} fill={color.spot} />
-      <path d={G.ink} fill={color.ink} />
+    <svg viewBox="-13 -13 26 26" width={30} height={30} aria-hidden="true" style={{ display: 'block', margin: '-5px 0' }}>
+      {/* Node and browsers round sin/cos differently, so the same seed drifts; keep the server drawing */}
+      <path suppressHydrationWarning d={d} stroke="currentColor" {...stroke(species)} />
     </svg>
   );
 }
@@ -44,8 +43,8 @@ export function TrackButton({ queue, index }: { queue: QueueTrack[]; index: numb
         name
       ) : (
         <span className={s.seedTitle} aria-hidden="true">
-          {t.hidden && !revealed ? <span className={s.seedUnknown}>?</span> : <SeedGerm seed={t.seed} engine={t.engine} />}
-          <span className="fvc-mono">{name}</span>
+          {t.hidden && !revealed ? <span className={s.seedUnknown}>?</span> : <SeedCulture seed={t.seed} />}
+          <span>{name}</span>
         </span>
       )}
       {t.phase && <span className={s.phaseDot} style={{ background: PHASE_DOT[t.phase] }} aria-hidden="true" title={t.phase} />}

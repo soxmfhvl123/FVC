@@ -18,7 +18,7 @@ export default function SpreadReportPage() {
           <span>No known cure</span>
         </div>
         <h1>
-          Spread <span className="fvc-serif">Report</span>
+          Spread Report
         </h1>
         <p className="fvc-prose">New strains, Outbreak Nights and Quarantine Goods — in your inbox before anyone else catches them.</p>
         <SpreadForm />

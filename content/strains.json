@@ -134,20 +134,20 @@
       ],
       "posters": {
         "A": {
-          "germ": {
+          "culture": {
             "seed": 1987,
-            "g": "B0-S0-E2Cu-P0-R0",
+            "species": "rod",
             "spot": "#FF5B47"
           },
-          "alt": "A live bitmap germ: the original round Ttung-gyun with coral blotches, fur and two curious eyes"
+          "alt": "Side A cover: rod-shaped bacteria packed into a colony, black on coral"
         },
         "B": {
-          "germ": {
+          "culture": {
             "seed": 1988,
-            "g": "B2-S5-E1Cu-P2-R0",
+            "species": "coccus",
             "spot": "#2B44FF"
           },
-          "alt": "A live bitmap germ: an upright capsule with a double wall, one eye and cold cobalt bands"
+          "alt": "Side B cover: round bacteria dividing in pairs, white on cobalt"
         }
       }
     },
@@ -259,20 +259,20 @@
       },
       "posters": {
         "A": {
-          "germ": {
+          "culture": {
             "seed": 1991,
-            "g": "B7-S0-E3St-P2-R0",
+            "species": "spirillum",
             "spot": "#A6FF00"
           },
-          "alt": "A live bitmap germ: a soft amoeba with acid green stripes and three startled eyes"
+          "alt": "Side A cover: corkscrew bacteria swarming, black on acid green"
         },
         "B": {
-          "germ": {
+          "culture": {
             "seed": 1994,
-            "g": "B5-S4-E1Sl-P4-R0",
+            "species": "filament",
             "spot": "#2B44FF"
           },
-          "alt": "A live bitmap germ: a thin bald spiral with one sleepy eye and cobalt shading"
+          "alt": "Side B cover: long thread-like bacteria drifting in bundles, white on cobalt"
         }
       },
       "status": "live"

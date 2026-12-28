@@ -89,3 +89,19 @@ Plan: `docs/fvc-lab-v2.md`. Contact sheet: `docs/lab-v2/contact-sheet-9-bodies.j
 - `"engine": 2`. Posters can now be live germs: `posters.X.germ = { seed, g, spot }` (engine v2 genome code). Side A: seed 1991 `B7-S0-E3St-P2-R0` acid; side B: seed 1994 `B5-S4-E1Sl-P4-R0` cobalt. They breathe, blink and look around (`LiveGerm`), still with reduced motion.
 - Seed titles in engine-2 strains roll a full genome from the seed, so each number is its own species (TrackButton). Catalogue thumbs and the OG card draw the side A germ.
 - FVC-001 covers are live germs too (photo posters removed): side A seed 1987 `B0-S0-E2Cu-P0-R0` coral (the original Ttung-gyun shape, for the birthplace record), side B seed 1988 `B2-S5-E1Cu-P2-R0` cobalt (upright double-walled capsule, one eye). `"engine": 2`.
+
+## Redesign: the culture (Dec 2026)
+
+Asked for by the owner: a full redesign, key visual like TouchDesigner blob tracking and particles seen through a microscope, germs multiplying. This replaces the "quiet shell" look and, for covers and the key visual, the "germs are always bitmaps" rule. The Lab, goods, seeded tracks and About use it too (see the end of this section).
+
+- `lib/culture.ts`: seeded simulation, no DOM. Rods creep, grow, divide and push each other; `fvcFood()` is the letters F V C as food, so the colony *becomes* the logo. Phases: grow (up to 17 s), hold (10 s), leave (swim apart, 9 s), again. Six species in `SPECIES`. `Tracker` finds connected colonies and keeps their ids; the numbers on screen are the real id and cell count.
+- `components/culture/view.ts`: WebGL2 renderer (bodies + particles, all on the GPU from one cell texture) and the 2D tracking layer. No dependencies.
+- `components/culture/CultureCanvas.tsx`: `kind="fvc"` (home) or `kind="cover"`. Pointer pushes cells, music (bass) drives them. Off screen: paused. Reduced motion: one fully grown still.
+- Covers: `posters.A/B = { culture: { seed, species, spot }, alt }` in `content/strains.json`. Use a different species per side. Thumbs and social cards are SVG stills from the same simulation at build time.
+- Shell: one typeface (Instrument Sans), grey ground, 1px rules, black only for the microscope and player. Colour comes from the releases.
+- **Lab** (`components/lab/Tools.tsx`, `lab.module.css`): panel on the left, culture on the right. Germinator = a cover (`?seed&sp&spot&track`, Save SVG), Colony = open plate, click or "Plant a cell" (`?seed&sp&ink`), Mutator = typed words as food (`?t&seed&sp&ink`, `components/culture/word.ts`), Pressing Plant = record patterned with colonies (`?seed&sp&base&pal`, `CultureRecord`). Old links still open: `seed`, `t`, `base`, `pal` and `spot` are read, genome codes (`g`, `v`, `eyes`) are ignored. Cells planted by hand are not in the URL. The engine germ code stays in `packages/fvc-engine` and its tests.
+- **Stills** live in `lib/still.ts` (SVG, no DOM): thumbs, OG, goods, records, seeded track icons (`seedPath`).
+- **Goods** (`GoodsArt.tsx`): tote with FVC grown in rods, spirillum slipmat, species stickers.
+- **Release records** (`CultureRecord`): each side carries the species of its own cover, in the `vinyl` base and palette. **Outbreaks banners** (`Banners.tsx`): slogans grown as words, solid cells on coloured grounds.
+- The eyed germ remains only on draft pages, the Outbreak Night poster (draft) and `/dev/components`.
+- Same seed, same look, but not the same bytes across JS engines: `Math.sin/cos` differ in the last digits between Node and browsers and the simulation amplifies it. Paths drawn in client components use `suppressHydrationWarning`.

@@ -1,37 +1,22 @@
-import { color, germ2, parseGenome } from '@fvc/engine';
-import { LiveGerm } from '@/components/lab/LiveGerm';
-import { isGermPoster, type Poster } from '@/lib/content';
+import { CultureCanvas } from '@/components/culture/CultureCanvas';
+import { isCulturePoster, type Poster } from '@/lib/content';
+import { coverInks, cultureUri } from '@/lib/still';
 import { LoopVideo } from './LoopVideo';
 
-/** Paper behind germ covers (eye whites show it). */
-export const GERM_PAPER = '#F2F1ED';
-
-/** A side poster, moving: a looping clip, or a live germ (breathes, blinks, looks around). */
+/** A side's cover, moving: a live colony of its own species, or a looping clip. */
 export function PosterMedia({ poster }: { poster: Poster }) {
-  if (!isGermPoster(poster)) return <LoopVideo src={poster.video} still={poster.still} label={poster.alt} />;
-  const g = parseGenome(poster.germ.g);
-  if (!g) return null;
+  if (!isCulturePoster(poster)) return <LoopVideo src={poster.video} still={poster.still} label={poster.alt} />;
+  const { seed, species, spot } = poster.culture;
   return (
-    <div style={{ background: GERM_PAPER, width: '100%', height: '100%' }}>
-      <LiveGerm seed={poster.germ.seed} genome={g} N={90} two spot={poster.germ.spot} ink={color.ink} bg={GERM_PAPER} label={poster.alt} className="fvc-fill" />
+    <div role="img" aria-label={poster.alt} style={{ position: 'relative', background: spot, width: '100%', height: '100%' }}>
+      <CultureCanvas kind="cover" seed={seed} species={species} {...coverInks(spot)} />
     </div>
   );
 }
 
-/** A side poster, still and small (catalogue thumbs). */
+/** A side's cover, still and small (catalogue). */
 export function PosterStill({ poster, size = 96 }: { poster: Poster; size?: number }) {
-  if (!isGermPoster(poster)) {
-    // static export: no image optimiser, the still is already small
-    // eslint-disable-next-line @next/next/no-img-element
-    return <img src={poster.still} alt="" width={size} height={size} />;
-  }
-  const g = parseGenome(poster.germ.g);
-  if (!g) return null;
-  const G = germ2(poster.germ.seed, g, { N: 80 });
-  return (
-    <svg viewBox="0 0 300 300" width={size} height={size} aria-hidden="true" style={{ background: GERM_PAPER }}>
-      <path d={G.spot} fill={poster.germ.spot} />
-      <path d={G.ink} fill={color.ink} />
-    </svg>
-  );
+  // static export: no image optimiser, and these are tiny
+  // eslint-disable-next-line @next/next/no-img-element
+  return <img src={isCulturePoster(poster) ? cultureUri(poster.culture) : poster.still} alt="" width={size} height={size} />;
 }

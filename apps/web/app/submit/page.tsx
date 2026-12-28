@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import { Footer } from '@/components/fvc/Footer';
 import { SubmissionForm } from '@/components/fvc/Forms';
-import { Germ } from '@/components/fvc/Germ';
+import { CultureCanvas } from '@/components/culture/CultureCanvas';
 import { TopBar } from '@/components/fvc/TopBar';
 
 export const metadata: Metadata = {
@@ -20,12 +20,14 @@ export default function SubmitPage() {
             <span>Open</span>
           </div>
           <h1>
-            Sample <span className="fvc-goth" style={{ letterSpacing: 0 }}>submission</span>
+            Submit a sample
           </h1>
           <p className="fvc-prose" style={{ marginTop: 22 }}>
             Got something fat? Send us a link. We listen to everything that comes in, and we reply when a sample catches.
           </p>
-          <Germ seed={41} N={96} two={false} eyes="cyclops" hair={70} style={{ width: 'min(360px, 70%)', height: 'auto', marginTop: 20 }} />
+          <div style={{ position: 'relative', aspectRatio: '1', marginTop: 28, background: '#FF5B47' }}>
+            <CultureCanvas kind="cover" seed={41} species="chain" body="#0B0B0B" dust="#F7F7F5" />
+          </div>
         </div>
         <div style={{ padding: '30px 24px 40px' }}>
           <SubmissionForm />

@@ -102,7 +102,7 @@ export default function DevComponents() {
       )}
       <Ticker label="Ticker" text="FVC-007 ▮ [ARTIST] ▮ HIGHLY CONTAGIOUS ▮" />
       <SpreadMeter strainId={latest.id} />
-      <BannerSeries ids={['b1', 'b2', 'b3', 'b4', 'b5', 'b6']} freeze title="Banner series ▮ all six" />
+      <BannerSeries />
       <NavTable />
     </main>
   );

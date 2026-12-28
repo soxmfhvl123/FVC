@@ -1,20 +1,20 @@
 import type { Metadata } from 'next';
 import type { ReactNode } from 'react';
 import { Footer } from '@/components/fvc/Footer';
-import { PatternArt, SlipmatArt, StickersArt } from '@/components/fvc/GoodsArt';
+import { SlipmatArt, StickersArt, ToteArt } from '@/components/fvc/GoodsArt';
 import { TopBar } from '@/components/fvc/TopBar';
 import { getGoods } from '@/lib/content';
 
 export const metadata: Metadata = {
-  title: 'Quarantine Goods',
-  description: 'FVC goods: colony totes, splatter slipmats, sticker sheets.',
+  title: 'Goods',
+  description: 'FVC goods: totes, slipmats and stickers grown from bacteria.',
 };
 
-/** graphic key in goods.json → Kit artwork. */
+/** graphic key in goods.json → artwork. */
 const ART: Record<string, ReactNode> = {
-  'pattern/colony-repeat': <PatternArt />,
-  'press/vinyl seed 12': <SlipmatArt seed={12} />,
-  'kit/07-stickers': <StickersArt />,
+  'culture/tote': <ToteArt />,
+  'culture/slipmat': <SlipmatArt />,
+  'culture/stickers': <StickersArt />,
 };
 
 export default function GoodsPage() {
@@ -25,11 +25,10 @@ export default function GoodsPage() {
       <main id="main">
         <div className="fvc-pagehead">
           <div className="fvc-section-label">
-            <span>{goods.length} items, sold through an outside store</span>
-            <span>Handle with care</span>
+            <span>Sold through an outside store</span>
           </div>
           <h1>
-            Quarantine <span className="fvc-goth" style={{ letterSpacing: 0 }}>goods</span>
+            Goods
           </h1>
         </div>
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))' }}>

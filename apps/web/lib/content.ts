@@ -2,6 +2,7 @@
  * Typed loaders for content/*.json (repo root). Seeds are the source of truth —
  * nothing generated is stored here; components regenerate art from `seed`.
  */
+import type { SpeciesId } from './culture';
 import strainsJson from '@content/strains.json';
 import outbreaksJson from '@content/outbreaks.json';
 import goodsJson from '@content/goods.json';
@@ -86,19 +87,19 @@ export interface Strain {
 
 export type VinylBase = 'smoke' | 'clear' | 'black' | 'white' | 'silver';
 export type VinylPalette = 'outbreak' | 'photocopy' | 'riso' | 'acid';
-/** A side poster: a looping clip (+ still), or a live germ grown from a seed and genome code. */
-export type Poster = VideoPoster | GermPoster;
+/** A side's cover: a looping clip (+ still), or a live colony grown from a seed. */
+export type Poster = VideoPoster | CulturePoster;
 export interface VideoPoster {
   video: string;
   still: string;
   alt: string;
 }
-export interface GermPoster {
-  /** engine v2 germ: seed + genome code (e.g. "B7-S0-E3St-P2-R0") + spot ink */
-  germ: { seed: number; g: string; spot: string };
+export interface CulturePoster {
+  /** seed + bacteria species + ground colour */
+  culture: { seed: number; species: SpeciesId; spot: string };
   alt: string;
 }
-export const isGermPoster = (p: Poster): p is GermPoster => 'germ' in p;
+export const isCulturePoster = (p: Poster): p is CulturePoster => 'culture' in p;
 
 export interface Outbreak {
   id: string;

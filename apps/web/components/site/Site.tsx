@@ -17,12 +17,12 @@ const NAV = [
   ['About', '/about'],
 ] as const;
 
-/** One line: the FVC dish, four links, Seoul time. */
-export function SiteHeader({ current }: { current?: string }) {
+/** One line: the name, four links, Seoul time. `over`: white, on top of the key visual. */
+export function SiteHeader({ current, over }: { current?: string; over?: boolean }) {
   return (
-    <header className={s.header}>
-      <Link href="/" className={`fvc-dish ${s.logo}`} aria-label="FVC Records, home">
-        FVC
+    <header className={`${s.header} ${over ? s.over : ''}`}>
+      <Link href="/" className={s.logo}>
+        FVC Records
       </Link>
       <nav aria-label="Main" className={s.nav}>
         {NAV.map(([t, href]) => (
@@ -77,19 +77,25 @@ export function Thumb({ strain: st }: { strain: Strain }) {
   return <div className={s.media}>{p ? <PosterStill poster={p} /> : <Cover strain={st} />}</div>;
 }
 
-/** The two side posters as overlapping sleeves (A large top left, B smaller bottom right). */
-export function Sleeves({ strain: st }: { strain: Strain }) {
+/** The record: each side's cover (same size, side by side) with its own tracks under it. */
+export function Sides({ strain: st, queue }: { strain: Strain; queue: QueueTrack[] }) {
   const ks = (['A', 'B'] as const).filter((k) => st.posters?.[k]);
-  if (!ks.length) return <Cover strain={st} />;
+  if (!ks.length)
+    return (
+      <div className={s.sides}>
+        <Cover strain={st} />
+        <TrackList strain={st} queue={queue} />
+      </div>
+    );
   return (
-    <div className={s.sleeves}>
-      {ks.map((k, i) => (
-        <figure key={k} className={i === 0 ? s.sleeveA : s.sleeveB}>
+    <div className={s.sides}>
+      {ks.map((k) => (
+        <section key={k} aria-label={sideTitle(st, k)}>
           <div className={s.media}>
             <PosterMedia poster={st.posters![k]!} />
           </div>
-          <figcaption>{sideTitle(st, k)}</figcaption>
-        </figure>
+          <TrackList strain={st} queue={queue} only={k} />
+        </section>
       ))}
     </div>
   );
@@ -125,16 +131,16 @@ export function Catalogue({ strains, queue }: { strains: Strain[]; queue: QueueT
 }
 
 /** Tracklist, one column per side: number, title (plays), BPM, length. */
-export function TrackList({ strain: st, queue }: { strain: Strain; queue: QueueTrack[] }) {
-  const sides = (['A', 'B'] as const).filter((k) => (k === 'A' ? st.sideA : st.sideB).length);
-  const sided = sides.length > 1 || !!st.sides;
+export function TrackList({ strain: st, queue, only }: { strain: Strain; queue: QueueTrack[]; only?: 'A' | 'B' }) {
+  const sides = (['A', 'B'] as const).filter((k) => (!only || k === only) && (k === 'A' ? st.sideA : st.sideB).length);
+  const sided = !!only || sides.length > 1 || !!st.sides;
   return (
     <div className={sides.length > 1 ? s.row2 : undefined}>
       {sides.map((k) => {
         const tracks = k === 'A' ? st.sideA : st.sideB;
         return (
           <div key={k}>
-            {sided && <h3 className={s.side}>{sideTitle(st, k)}</h3>}
+            {sided && <h2 className={s.side}>{sideTitle(st, k)}</h2>}
             <ol className={s.tracks}>
               {tracks.map((t) => {
                 const i = queue.findIndex((q) => q.src === t.audio);

@@ -16,7 +16,6 @@
   padding: 0 16px;
   background: var(--fvc-ink);
   color: var(--fvc-white);
-  border-top: 2px solid var(--fvc-white);
 }
 .controls {
   display: flex;
@@ -27,8 +26,8 @@
   height: 40px;
   display: grid;
   place-items: center;
-  border: 2px solid var(--fvc-white);
-  background: var(--fvc-ink);
+  border: none;
+  background: none;
   color: var(--fvc-white);
   cursor: pointer;
 }
@@ -40,10 +39,6 @@
 .btn:disabled {
   opacity: 0.4;
   cursor: default;
-}
-.play {
-  background: var(--fvc-white);
-  color: var(--fvc-ink);
 }
 .btn:focus-visible,
 .seek:focus-visible {
@@ -60,11 +55,8 @@
   overflow: hidden;
 }
 .strain {
-  font-family: var(--fvc-font-display);
-  font-weight: 900;
-  font-stretch: 125%;
-  letter-spacing: -0.03em;
-  font-size: 18px;
+  font-weight: 600;
+  font-size: 15px;
 }
 .title {
   font-weight: 600;
@@ -99,31 +91,31 @@
   margin: 0;
 }
 .seek::-webkit-slider-runnable-track {
-  height: 8px;
+  height: 2px;
   background: linear-gradient(to right, var(--fvc-white) var(--pct), #3a3a3a var(--pct));
 }
 .seek::-moz-range-track {
-  height: 8px;
+  height: 2px;
   background: #3a3a3a;
 }
 .seek::-moz-range-progress {
-  height: 8px;
+  height: 2px;
   background: var(--fvc-white);
 }
 .seek::-webkit-slider-thumb {
   -webkit-appearance: none;
-  width: 12px;
-  height: 20px;
-  margin-top: -6px;
+  width: 4px;
+  height: 16px;
+  margin-top: -7px;
   background: var(--fvc-white);
-  border: 2px solid var(--fvc-ink);
+  border: none;
   border-radius: 0;
 }
 .seek::-moz-range-thumb {
-  width: 10px;
-  height: 18px;
+  width: 4px;
+  height: 16px;
   background: var(--fvc-white);
-  border: 2px solid var(--fvc-ink);
+  border: none;
   border-radius: 0;
 }
 
@@ -136,16 +128,17 @@
     height: auto;
   }
   .spacer {
-    height: 176px;
+    height: 86px;
+  }
+  .toggle {
+    display: none;
   }
   .seek {
     grid-column: 1 / -1;
     order: 3;
   }
   .time {
-    order: 4;
-    grid-column: 1 / -1;
-    font-size: 12px;
+    display: none;
   }
   .carrier {
     display: none;
@@ -155,7 +148,7 @@
 /* Tracklist play buttons (strain pages). */
 .track {
   display: inline-flex;
-  align-items: baseline;
+  align-items: center;
   gap: 10px;
   padding: 2px 8px 2px 0;
   border: none;
@@ -178,7 +171,7 @@
   place-items: center;
   width: 26px;
   height: 22px;
-  border: 2px solid var(--fvc-ink);
+  border: none;
   font-family: var(--fvc-font-mono);
   font-size: 10px;
   letter-spacing: -0.1em;
@@ -188,7 +181,7 @@
 .toggle {
   height: 32px;
   padding: 0 12px;
-  border: 2px solid var(--fvc-white);
+  border: none;
   background: var(--fvc-ink);
   color: var(--fvc-white);
   font: inherit;
@@ -254,10 +247,8 @@
 /* FVC-002 seed titles: germ on top, #number below, phase dot after. */
 .seedTitle {
   display: inline-flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 2px;
-  font-size: 13px;
+  align-items: center;
+  gap: 8px;
 }
 .seedUnknown {
   display: grid;

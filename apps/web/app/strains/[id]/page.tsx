@@ -1,12 +1,12 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
+import { CultureRecord } from '@/components/fvc/CultureRecord';
 import { ShareButton } from '@/components/fvc/ShareButton';
-import { type TextLabel, VinylRecord } from '@/components/fvc/Vinyl';
 import { PlayFrom } from '@/components/site/PlayFrom';
-import { Catalogue, SiteFooter, SiteHeader, siteStyles as s, Sleeves, TrackList } from '@/components/site/Site';
-import { allQueue, getStrain, getStrains } from '@/lib/content';
-import { formatLabel, isPlaceholder, ph, totalIncubation, trackTime } from '@/lib/format';
+import { Catalogue, SiteFooter, SiteHeader, siteStyles as s, Sides } from '@/components/site/Site';
+import { allQueue, getStrain, getStrains, isCulturePoster } from '@/lib/content';
+import { formatLabel, isPlaceholder, ph, totalIncubation } from '@/lib/format';
 
 export function generateStaticParams() {
   return getStrains().map((x) => ({ id: x.id }));
@@ -33,10 +33,6 @@ export default async function StrainPage({ params }: { params: Promise<{ id: str
   const tracks = [...strain.sideA, ...strain.sideB];
   const srcs = tracks.map((t) => t.audio).filter((x): x is string => !!x);
   const sideTitle = (k: 'A' | 'B') => strain.sideTitles?.[k] ?? `Side ${k}${strain.sides?.[k] ? ` — ${strain.sides[k]}` : ''}`;
-  const textLabel = (k: 'A' | 'B'): TextLabel => {
-    const [side, name] = sideTitle(k).split(' — ');
-    return { side: side.toUpperCase(), name: (name ?? '').toUpperCase(), tracks: (k === 'A' ? strain.sideA : strain.sideB).map((t) => ({ no: `${k}${t.no}`, title: t.title.toUpperCase(), time: trackTime(t) })) };
-  };
   const links = [
     ['Listen', strain.links.listen],
     ['Buy', strain.links.buy],
@@ -50,29 +46,14 @@ export default async function StrainPage({ params }: { params: Promise<{ id: str
       <SiteHeader current="/strains" />
       <main id="main">
         <section className={s.detailTop}>
-          <Sleeves strain={strain} />
+          <h1 className={s.title}>{isPlaceholder(strain.title) ? strain.id : strain.title}</h1>
           <div className={s.detailMeta}>
             <p className={s.kicker}>
-              {strain.id} · {ph(strain.strainType, 'Genre')} · {strain.formats.map(formatLabel).join(', ')}
+              {strain.id} · {ph(strain.strainType, 'Genre')} · {strain.formats.map(formatLabel).join(', ')} · {totalIncubation(strain)}
             </p>
-            <h1 className={s.heroTitle}>{isPlaceholder(strain.title) ? strain.id : strain.title}</h1>
-            {!isPlaceholder(strain.carrier) && <p className={s.heroSub}>{strain.carrier}</p>}
+            {!isPlaceholder(strain.carrier) && <p className={s.who}>{strain.carrier}</p>}
             {!isPlaceholder(strain.blurb) && <p className={s.prose}>{strain.blurb}</p>}
-            <dl className={s.facts}>
-              <div>
-                <dt>Tracks</dt>
-                <dd>{tracks.length}</dd>
-              </div>
-              <div>
-                <dt>Length</dt>
-                <dd>{totalIncubation(strain)}</dd>
-              </div>
-              <div>
-                <dt>Seed</dt>
-                <dd>{strain.seed}</dd>
-              </div>
-            </dl>
-            <div className={s.heroActions} style={{ justifyContent: 'flex-start' }}>
+            <div className={s.heroActions}>
               <PlayFrom queue={queue} srcs={srcs} label={strain.id} text="Play the record" />
               {links.map(([label, href]) => (
                 <a key={label} href={href} className={s.link} target="_blank" rel="noopener noreferrer">
@@ -89,14 +70,7 @@ export default async function StrainPage({ params }: { params: Promise<{ id: str
           </div>
         </section>
 
-        <section className={s.section} aria-labelledby="tracks-h">
-          <div>
-            <h2 id="tracks-h" className={s.h2}>
-              Tracks
-            </h2>
-          </div>
-          <TrackList strain={strain} queue={queue} />
-        </section>
+        <Sides strain={strain} queue={queue} />
 
         {vinyl && (
           <section className={s.section} aria-labelledby="pp-h">
@@ -105,22 +79,20 @@ export default async function StrainPage({ params }: { params: Promise<{ id: str
                 The record
               </h2>
               <p className={s.note}>
-                Pressing Nº {vinyl.seed}, {vinyl.base} base, {vinyl.palette} splat
+                Pressing Nº {vinyl.seed}, {vinyl.base} base, {vinyl.palette} inks
               </p>
             </div>
-            {vinyl.label === 'text' ? (
-              <div className={s.records}>
-                {(['A', 'B'] as const)
-                  .filter((k) => (k === 'A' ? strain.sideA : strain.sideB).length)
-                  .map((k) => (
-                    <VinylRecord key={k} seed={vinyl.seed} base={vinyl.base} pal={vinyl.palette} catalog={strain.id} size={520} text={textLabel(k)} side={k} />
-                  ))}
-              </div>
-            ) : (
-              <div className={s.records} style={{ gridTemplateColumns: '1fr' }}>
-                <VinylRecord seed={vinyl.seed} base={vinyl.base} pal={vinyl.palette} labelSeed={strain.seed + 3} catalog={strain.id} size={560} />
-              </div>
-            )}
+            <div className={s.records}>
+              {(['A', 'B'] as const)
+                .filter((k) => (k === 'A' ? strain.sideA : strain.sideB).length)
+                .map((k, i) => {
+                  const [side, name = ''] = sideTitle(k).split(' — ');
+                  const poster = strain.posters?.[k];
+                  // each side is pressed with the bacteria of its own cover
+                  const species = poster && isCulturePoster(poster) ? poster.culture.species : 'rod';
+                  return <CultureRecord key={k} seed={vinyl.seed + i} species={species} base={vinyl.base} pal={vinyl.palette} label={{ catalog: strain.id, side, name }} />;
+                })}
+            </div>
           </section>
         )}
 

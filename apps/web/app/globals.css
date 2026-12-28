@@ -10,6 +10,10 @@ html {
 }
 body {
   --fvc-player-h: 64px;
+  /* one ground, thin rules, everywhere */
+  --fvc-paper: var(--fvc-grey);
+  --fvc-rule: 1px solid var(--fvc-ink);
+  --fvc-rule-heavy: 1px solid var(--fvc-ink);
   margin: 0;
   background: var(--fvc-paper);
   color: var(--fvc-ink);
@@ -582,6 +586,9 @@ svg {
   }
   .fvc-banners {
     padding: 18px 16px 22px;
+  }
+  .fvc-banner {
+    aspect-ratio: 16 / 9;
   }
   .fvc-pagehead {
     padding: 20px 16px 24px;

@@ -24,7 +24,7 @@ export default function OutbreaksPage() {
             <span>Entry by word of mouth</span>
           </div>
           <h1>
-            Outbreak <span className="fvc-serif">Nights</span>
+            Outbreak Nights
           </h1>
         </div>
         {outbreaks.length ? (
@@ -55,7 +55,7 @@ export default function OutbreaksPage() {
             No Outbreak Nights scheduled yet. The next one will be announced here.
           </p>
         )}
-        <BannerSeries ids={['b3', 'b4', 'b5']} title="Outbreak banners. Shuffle to remix." freeze />
+        <BannerSeries />
       </main>
       <Footer />
     </>

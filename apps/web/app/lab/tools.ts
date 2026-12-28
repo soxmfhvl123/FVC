@@ -1,8 +1,8 @@
 import type { ToolId } from '@/components/lab/Tools';
 
 export const TOOLS: { id: ToolId; name: string; blurb: string }[] = [
-  { id: 'germinator', name: 'Germinator', blurb: 'Grow a new Ttung-gyun from a single number.' },
-  { id: 'pressing-plant', name: 'Pressing Plant', blurb: 'Press a splatter vinyl for any strain.' },
-  { id: 'colony', name: 'Colony', blurb: 'Fill a germ silhouette with packed circles.' },
-  { id: 'mutator', name: 'Mutator', blurb: 'Type anything; every letter catches a strain.' },
+  { id: 'germinator', name: 'Germinator', blurb: 'Grow a cover: a species, a colour, a number.' },
+  { id: 'colony', name: 'Colony', blurb: 'Plant cells on a plate and watch them meet.' },
+  { id: 'mutator', name: 'Mutator', blurb: 'Type a word and bacteria grow into it.' },
+  { id: 'pressing-plant', name: 'Pressing Plant', blurb: 'Press a record with colonies in the wax.' },
 ];
