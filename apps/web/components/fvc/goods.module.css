@@ -8,15 +8,14 @@
 /* title, photo and foot line up across a row, also when one title takes two lines */
 .grid > article {
   display: grid;
-  grid-row: span 3;
+  grid-row: span 2;
   grid-template-rows: subgrid;
   margin-bottom: -1px;
   border-right: var(--fvc-rule);
   border-bottom: var(--fvc-rule);
 }
-
-.number {
-  white-space: nowrap;
+.grid > article:has(:global(.fvc-card-foot)) {
+  grid-row: span 3;
 }
 
 /* touch: swipe */
