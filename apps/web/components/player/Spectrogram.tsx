@@ -1,104 +1,161 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
+import { isSolid, penWidth, singleCell, SPECIES, type SpeciesId } from '@/lib/culture';
 import { coverInks } from '@/lib/still';
 import { getSpectrumAnalyser } from './PlayerProvider';
 import s from './player.module.css';
 
-const MAX_HZ = 18000;
 const HEIGHT = 120;
+/** One bacterium per cell of the picture: a pitch band (row) at a moment (column). */
+const CELL = 10;
+const ROWS = HEIGHT / CELL;
 /** Scroll speed: a laptop-wide strip fills in about half a minute. */
 const PX_PER_S = 40;
+/** Rows are even steps in pitch, as we hear it. */
+const LOW_HZ = 40;
+const HIGH_HZ = 16000;
 
-/** 4×4 ordered dither: louder = more dots, so only the cover's two colours are ever printed. */
-const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
+/** The moment a column was heard: where the strip had scrolled to, and how loud each row was, 0–1. */
+interface Column {
+  at: number;
+  loud: Float32Array;
+}
 
-const rgb = (h: string) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
+const VARIANTS = 4;
+const SPRITE = 48;
+
+/** The cover's bacterium, drawn a few times over so that no two neighbours match. */
+function sprites(species: SpeciesId, ink: string) {
+  const sp = SPECIES[species];
+  return Array.from({ length: VARIANTS }, (_, i) => {
+    const cv = document.createElement('canvas');
+    cv.width = cv.height = SPRITE;
+    const ctx = cv.getContext('2d')!;
+    const { d, reach } = singleCell(species, (i + 0.5) / VARIANTS);
+    const k = SPRITE / 2 / (reach + 0.2);
+    ctx.setTransform(k, 0, 0, k, SPRITE / 2, SPRITE / 2);
+    ctx.lineWidth = penWidth(sp);
+    ctx.lineCap = ctx.lineJoin = 'round';
+    ctx.fillStyle = ctx.strokeStyle = ink;
+    const path = new Path2D(d);
+    if (isSolid(sp)) ctx.fill(path);
+    ctx.stroke(path);
+    return cv;
+  });
+}
+
+/** Constant 0–1 for a cell. */
+const hash = (a: number, b: number) => {
+  const v = Math.sin(a * 127.1 + b * 311.7) * 43758.5453;
+  return v - Math.floor(v);
+};
 
 /**
- * Live spectrogram: newest sound enters on the right and flows left.
- * Linear frequency axis 0–18 kHz (top = 18 kHz), printed in the colours of the
- * cover that is playing.
+ * Live spectrogram made of the bacteria on the cover that is playing, in its two colours:
+ * the louder a pitch, the bigger its cell. New sound grows in on the right and drifts left.
  */
-export function Spectrogram({ playing, ground }: { playing: boolean; ground: string }) {
+export function Spectrogram({ playing, ground, species }: { playing: boolean; ground: string; species: SpeciesId }) {
   const ref = useRef<HTMLCanvasElement>(null);
-  const [windowS, setWindowS] = useState(60);
+  const [windowS, setWindowS] = useState(36);
+  /** kept while paused; a cover change starts a new strip */
+  const strip = useRef<{ key: string; scroll: number; cols: Column[] }>({ key: '', scroll: 0, cols: [] });
 
-  // Size once (and on resize, or for a cover in another colour); pausing keeps what has been drawn.
   useEffect(() => {
     const cv = ref.current;
     if (!cv) return;
-    const fit = () => {
-      cv.width = Math.max(320, Math.round(cv.clientWidth));
-      cv.height = HEIGHT;
-      setWindowS(Math.round(cv.width / PX_PER_S));
-      const ctx = cv.getContext('2d')!;
+    const ctx = cv.getContext('2d')!;
+    const key = ground + species;
+    if (strip.current.key !== key) strip.current = { key, scroll: 0, cols: [] };
+    const st = strip.current;
+    const cells = sprites(species, coverInks(ground).body);
+    let w = 0;
+    let dpr = 1;
+
+    const paint = () => {
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
       ctx.fillStyle = ground;
       ctx.fillRect(0, 0, cv.width, cv.height);
+      const t = st.scroll / PX_PER_S;
+      for (const c of st.cols) {
+        const age = st.scroll - c.at;
+        const n = Math.round(c.at / CELL);
+        const grown = Math.min(1, 0.25 + age / 28);
+        for (let r = 0; r < ROWS; r++) {
+          const size = c.loud[r] * grown * CELL * 1.5;
+          if (size < 1.5) continue;
+          const id = hash(n, r);
+          // each cell keeps its own heading and rocks about it
+          const a = id * 6.283 + Math.sin(t * (1 + id) + id * 40) * 0.5;
+          const x = w - age + CELL / 2 + Math.sin(t * 0.9 + id * 25) * 0.8;
+          // every other column sits half a cell lower, so the rows pack like a colony
+          const y = HEIGHT - (r + (n % 2 ? 0.25 : 0.75)) * CELL + Math.cos(t * 0.8 + id * 30) * 0.8;
+          const cos = Math.cos(a) * dpr;
+          const sin = Math.sin(a) * dpr;
+          ctx.setTransform(cos, sin, -sin, cos, x * dpr, y * dpr);
+          ctx.drawImage(cells[Math.floor(id * VARIANTS)], -size / 2, -size / 2, size, size);
+        }
+      }
+    };
+
+    const fit = () => {
+      w = Math.max(320, cv.clientWidth);
+      dpr = Math.min(2, devicePixelRatio || 1);
+      cv.width = Math.round(w * dpr);
+      cv.height = HEIGHT * dpr;
+      setWindowS(Math.round(w / PX_PER_S));
+      paint();
     };
     fit();
     addEventListener('resize', fit);
-    return () => removeEventListener('resize', fit);
-  }, [ground]);
 
-  useEffect(() => {
-    const cv = ref.current;
-    if (!cv || !playing) return;
-    const ctx = cv.getContext('2d')!;
-    const [off, on] = [rgb(ground), rgb(coverInks(ground).body)];
-    let column = 0;
     let raf = 0;
-    let last = performance.now();
-    let carry = 0;
-    const draw = (now: number) => {
-      const a = getSpectrumAnalyser();
-      if (a) {
-        // frames stop in a hidden tab: do not smear one moment over the whole gap
-        carry += (Math.min(now - last, 100) / 1000) * PX_PER_S;
-        const dx = Math.floor(carry);
-        if (dx > 0) {
-          carry -= dx;
-          const bins = new Uint8Array(a.frequencyBinCount);
-          a.getByteFrequencyData(bins);
-          const hzPerBin = a.context.sampleRate / a.fftSize;
-          const top = Math.min(bins.length - 1, Math.floor(MAX_HZ / hzPerBin));
-          // shift left, then paint the new columns on the right
-          ctx.drawImage(cv, -dx, 0);
-          const col = ctx.createImageData(dx, HEIGHT);
-          for (let y = 0; y < HEIGHT; y++) {
-            const lo = Math.floor(((HEIGHT - 1 - y) / HEIGHT) * top);
-            const hi = Math.max(lo + 1, Math.floor(((HEIGHT - y) / HEIGHT) * top));
-            let v = 0;
-            for (let b = lo; b < hi; b++) if (bins[b] > v) v = bins[b];
-            for (let x = 0; x < dx; x++) {
-              const o = (y * dx + x) * 4;
-              // squared: quiet stays clear ground
-              const dot = (v / 255) ** 2 > (BAYER[(y % 4) * 4 + ((column + x) % 4)] + 0.5) / 16;
-              const c = dot ? on : off;
-              col.data[o] = c[0];
-              col.data[o + 1] = c[1];
-              col.data[o + 2] = c[2];
-              col.data[o + 3] = 255;
-            }
+    if (playing) {
+      let last = performance.now();
+      const peak = new Float32Array(ROWS);
+      let bins = new Uint8Array(0);
+      const draw = (now: number) => {
+        const an = getSpectrumAnalyser();
+        if (an) {
+          if (bins.length !== an.frequencyBinCount) bins = new Uint8Array(an.frequencyBinCount);
+          an.getByteFrequencyData(bins);
+          const hzPerBin = an.context.sampleRate / an.fftSize;
+          for (let r = 0; r < ROWS; r++) {
+            const lo = Math.round((LOW_HZ * (HIGH_HZ / LOW_HZ) ** (r / ROWS)) / hzPerBin);
+            const hi = Math.max(lo + 1, Math.round((LOW_HZ * (HIGH_HZ / LOW_HZ) ** ((r + 1) / ROWS)) / hzPerBin));
+            let sum = 0;
+            for (let b = lo; b < hi; b++) sum += bins[b];
+            peak[r] = Math.max(peak[r], sum / (hi - lo) / 255);
           }
-          ctx.putImageData(col, cv.width - dx, 0);
-          column += dx;
+          // frames stop in a hidden tab: do not smear one moment over the whole gap
+          st.scroll += (Math.min(now - last, 100) / 1000) * PX_PER_S;
+          const next = st.cols.length ? st.cols[st.cols.length - 1].at + CELL : 0;
+          if (st.scroll >= next) {
+            // music gets quieter as it gets higher; lift the top rows to match
+            st.cols.push({ at: next, loud: peak.map((v, r) => Math.min(1, Math.max(0, (v + (r / ROWS) * 0.18 - 0.3) / 0.65)) ** 1.6) });
+            peak.fill(0);
+          }
+          while (st.cols.length && st.scroll - st.cols[0].at > w + CELL * 2) st.cols.shift();
+          paint();
         }
-      }
-      last = now;
+        last = now;
+        raf = requestAnimationFrame(draw);
+      };
       raf = requestAnimationFrame(draw);
+    }
+    return () => {
+      cancelAnimationFrame(raf);
+      removeEventListener('resize', fit);
     };
-    raf = requestAnimationFrame(draw);
-    return () => cancelAnimationFrame(raf);
-  }, [playing, ground]);
+  }, [playing, ground, species]);
 
   return (
-    <div className={s.spectro} style={{ ['--ground' as string]: ground, ['--ink' as string]: coverInks(ground).body }} role="img" aria-label="Live spectrogram of the track playing now, 0 to 18 kilohertz">
+    <div className={s.spectro} style={{ ['--ground' as string]: ground, ['--ink' as string]: coverInks(ground).body }} role="img" aria-label="Live spectrogram of the track playing now, 40 hertz to 16 kilohertz, drawn with the bacteria on its cover">
       <canvas ref={ref} className={s.spectroCanvas} />
       <span className={`${s.spectroAxis} fvc-mono`} aria-hidden="true">
-        <span>18k</span>
-        <span>9k</span>
-        <span>0 Hz</span>
+        <span>16k</span>
+        <span>800</span>
+        <span>40 Hz</span>
       </span>
       <span className={`${s.spectroNote} fvc-note`} aria-hidden="true">
         Spectrogram, last {windowS}s

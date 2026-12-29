@@ -593,8 +593,20 @@ function cellLines(sp: Species, l: number, id: number): number[][] {
   return out;
 }
 
+/** What culturePath reads: a whole culture, or cells laid out by hand. */
+export type Cells = { sp: Species; n: number } & Record<'x' | 'y' | 'a' | 'l' | 'id', ArrayLike<number>>;
+
+/** One cell on its own, lying along x at 0,0, as a path and the half-size it needs. */
+export function singleCell(species: SpeciesId, id: number) {
+  const sp = SPECIES[species];
+  // short enough to read as one mark; two-star and long-thread cells are cut down
+  const l = sp.shape === 'star' ? 0 : Math.min(3.2, sp.divide * 0.35);
+  const reach = l + sp.r * 1.1 + (sp.hair ?? 0) + (sp.tail ?? 0) * 0.5;
+  return { d: culturePath({ sp, n: 1, x: [0], y: [0], a: [0], l: [l], id: [id] }), reach };
+}
+
 /** One SVG path of a culture: stroke it `penWidth` wide with round caps, and fill it when `isSolid`. */
-export function culturePath(c: Culture, only?: (i: number) => boolean): string {
+export function culturePath(c: Cells, only?: (i: number) => boolean): string {
   const { sp } = c;
   const f = (v: number) => v.toFixed(1);
   let d = '';

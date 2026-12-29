@@ -125,4 +125,4 @@ Asked for by the owner: a full redesign, key visual like TouchDesigner blob trac
 
 ## Spectrogram (2026-12-29)
 
-- Opens with the first play (the button closes it), 120px high, printed in the colours of the playing side's cover: `QueueTrack.ground` to its ink (`coverInks`), dithered so there are no in-between colours. Still off on phones, narrow windows and with reduced motion.
+- Opens with the first play (the button closes it), 120px high, printed in the colours of the playing side's cover: `QueueTrack.ground` to its ink (`coverInks`). It is made of that cover's own bacteria (`singleCell`, `QueueTrack.species`): one cell per pitch band and moment, bigger when louder, rocking as it drifts. Still off on phones, narrow windows and with reduced motion.

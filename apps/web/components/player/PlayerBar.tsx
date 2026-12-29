@@ -63,7 +63,7 @@ export function PlayerBar() {
     <>
     {/* Keeps the footer clear of the fixed bar. */}
     <div className={`${s.spacer} ${showSpectro ? s.spacerTall : ''}`} aria-hidden="true" />
-    {showSpectro && <Spectrogram playing={p.playing} ground={t.ground} />}
+    {showSpectro && <Spectrogram playing={p.playing} ground={t.ground} species={t.species} />}
     <div className={s.bar} role="region" aria-label="Player">
       <div className={s.controls}>
         <button type="button" className={s.btn} onClick={p.prev} aria-label="Previous track" disabled={p.index === 0 && p.time < 3}>

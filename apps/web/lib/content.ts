@@ -48,6 +48,8 @@ export interface QueueTrack {
   incubation: string;
   /** background colour of the side's cover (the spectrogram is printed on it) */
   ground: string;
+  /** bacteria on that cover */
+  species: SpeciesId;
   seed?: number;
   phase?: 'FEVER' | 'DORMANT';
   hidden?: boolean;
@@ -177,9 +179,10 @@ export function strainQueue(s: Strain): QueueTrack[] {
   const side = (name: 'A' | 'B', tracks: Track[]) => {
     const p = s.posters?.[name];
     const ground = p && isCulturePoster(p) ? p.culture.spot : s.spot;
+    const species = p && isCulturePoster(p) ? p.culture.species : 'rod';
     return tracks
       .filter((t) => t.audio)
-      .map((t) => ({ src: t.audio!, title: t.title, no: t.no, side: name, strainId: s.id, carrier: s.carrier, incubation: t.incubation, ground, seed: t.seed, phase: t.phase, hidden: t.hidden, label: t.label, engine: s.engine }));
+      .map((t) => ({ src: t.audio!, title: t.title, no: t.no, side: name, strainId: s.id, carrier: s.carrier, incubation: t.incubation, ground, species, seed: t.seed, phase: t.phase, hidden: t.hidden, label: t.label, engine: s.engine }));
   };
   return [...side('A', s.sideA), ...side('B', s.sideB)];
 }
