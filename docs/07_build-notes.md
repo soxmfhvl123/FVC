@@ -111,3 +111,14 @@ Asked for by the owner: a full redesign, key visual like TouchDesigner blob trac
 
 - Each side is one continuous mix, so it is one file (`public/audio/fvc-004/side-a.m4a`, AAC 160 kbps, exact seeking) and every track is a cue in it: `audio: "file#t=start,end"`. The player (`parseCue`, `PlayerProvider`) seeks inside the file and moves on to the next track without a gap.
 - Titles keep the clock time from the tracklist. Side A is `square` on yellow, side B `star` on black. Artist, genre and text are still placeholders and are not shown.
+
+## Renumbering and city titles (2026-12-29)
+
+- Rooftop moved from FVC-004 to **FVC-003** (audio in `/audio/fvc-003/`), so the public releases run 001, 002, 003. The hidden Colony draft that held 003 is now FVC-004.
+- Titles are cities: 001 Chicago / Detroit, 002 London / Sheffield (was Rave / Bedroom), 003 Seoul (was Rooftop).
+- The 12" vinyl format and the artist name are no longer shown. The record drawings stay (`vinyl` in strains.json).
+
+## Background playback on phones (2026-12-29)
+
+- Phones and tablets skip the Web Audio graph (iOS suspends it when the screen locks) and play the `<audio>` element directly. The cost: covers do not pulse with the bass there and the Spectrogram button is hidden. Desktop is unchanged.
+- Media Session gives the lock screen the title, cover (`/og/<id>-cover.png`), previous/next and a seek bar relative to the track, also for cues inside one file.

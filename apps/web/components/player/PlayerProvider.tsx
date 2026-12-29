@@ -2,7 +2,8 @@
 
 import { createContext, type ReactNode, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import type { QueueTrack } from '@/lib/content';
-import { parseCue } from '@/lib/format';
+import { parseCue, trackName } from '@/lib/format';
+import { isMobile } from '@/lib/hooks';
 
 /* ---------- live audio levels (read outside React, once per frame) ---------- */
 
@@ -62,7 +63,9 @@ export function usePlayer() {
 /**
  * Global player living in the root layout, so navigation never interrupts playback.
  * Nothing plays until the visitor presses play (no autoplay). The Web Audio graph
- * (MediaElementSource → Analyser → speakers) is created on the first play.
+ * (MediaElementSource → Analyser → speakers) is created on the first play, except on phones
+ * and tablets: they suspend Web Audio when the screen locks, so there the element plays
+ * directly and keeps going in the background (the visuals do not follow the music).
  */
 export function PlayerProvider({ initialQueue, initialIndex = 0, children }: { initialQueue: QueueTrack[]; initialIndex?: number; children: ReactNode }) {
   const audioRef = useRef<HTMLAudioElement>(null);
@@ -98,7 +101,7 @@ export function PlayerProvider({ initialQueue, initialIndex = 0, children }: { i
 
   const ensureGraph = useCallback(() => {
     const el = audioRef.current;
-    if (!el || graph.current || typeof AudioContext === 'undefined') return;
+    if (!el || graph.current || typeof AudioContext === 'undefined' || isMobile()) return;
     const ctx = new AudioContext();
     const src = ctx.createMediaElementSource(el);
     const analyser = ctx.createAnalyser();
@@ -237,6 +240,44 @@ export function PlayerProvider({ initialQueue, initialIndex = 0, children }: { i
     setTime(Math.max(0, now - cue.start));
   };
 
+  /* Lock screen, notification and media keys: what is playing, and its buttons. */
+  const shown = track ? trackName(track, revealed.has(track.src)) : '';
+  useEffect(() => {
+    if (!('mediaSession' in navigator) || !track) return;
+    navigator.mediaSession.metadata = new MediaMetadata({
+      title: shown,
+      artist: 'FVC Records',
+      album: track.strainId,
+      artwork: [{ src: `/og/${track.strainId}-cover.png`, sizes: '512x512', type: 'image/png' }],
+    });
+  }, [track, shown]);
+
+  const hasNext = index + 1 < queue.length;
+  useEffect(() => {
+    if (!('mediaSession' in navigator)) return;
+    const on = (action: MediaSessionAction, fn: MediaSessionActionHandler | null) => {
+      try {
+        navigator.mediaSession.setActionHandler(action, fn);
+      } catch {
+        // this browser does not know the action
+      }
+    };
+    on('play', () => audioRef.current?.paused && toggle());
+    on('pause', () => audioRef.current?.pause());
+    on('previoustrack', prev);
+    on('nexttrack', hasNext ? next : null);
+    on('seekto', (e) => e.seekTime != null && seek(e.seekTime));
+  }, [toggle, prev, next, hasNext, seek]);
+
+  /** Position within the track, not within the side's file. */
+  const syncPosition = useCallback(() => {
+    const el = audioRef.current;
+    if (!el || !navigator.mediaSession?.setPositionState || !duration) return;
+    const at = (pending.current ?? el.currentTime) - cue.start;
+    navigator.mediaSession.setPositionState({ duration, playbackRate: 1, position: Math.min(duration, Math.max(0, at)) });
+  }, [duration, cue.start]);
+  useEffect(syncPosition, [syncPosition, playing]);
+
   const api = useMemo<PlayerApi>(
     () => ({ queue, index, track, playing, revealed, time, duration, playQueue, toggle, next, prev, seek }),
     [queue, index, track, playing, revealed, time, duration, playQueue, toggle, next, prev, seek],
@@ -259,6 +300,7 @@ export function PlayerProvider({ initialQueue, initialIndex = 0, children }: { i
           if (pending.current) e.currentTarget.currentTime = pending.current;
           pending.current = null;
         }}
+        onSeeked={syncPosition}
         onEnded={() => (index + 1 < queue.length ? go(index + 1) : setPlaying(false))}
       />
     </Ctx.Provider>

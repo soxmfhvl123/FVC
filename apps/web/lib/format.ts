@@ -70,7 +70,7 @@ export const SPREAD_NAMES = [
   'Level 5 — Fully infected',
 ];
 
-/** Only the facts we have: "HUGO CHO — 3 tracks, 9:20." (used while blurb is a placeholder). */
+/** Only the facts we have: "[Artist] — 3 tracks, 9:20." (used while blurb is a placeholder). */
 export function strainSummary(s: Strain): string {
   const n = s.sideA.length + s.sideB.length;
   const who = isPlaceholder(s.carrier) ? s.id : s.carrier;

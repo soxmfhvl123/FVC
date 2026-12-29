@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { isPlaceholder, trackName } from '@/lib/format';
-import { useReducedMotion } from '@/lib/hooks';
+import { useIsMobile, useReducedMotion } from '@/lib/hooks';
 import { Spectrogram } from './Spectrogram';
 import { usePlayer } from './PlayerProvider';
 import s from './player.module.css';
@@ -32,7 +32,9 @@ export function PlayerBar() {
   const t = p.track;
   const reduce = useReducedMotion();
   const [spectro, setSpectro] = useState(false);
-  const showSpectro = spectro && !reduce;
+  // no analyser on phones (see PlayerProvider), so no spectrogram either
+  const canSpectro = !useIsMobile() && !reduce;
+  const showSpectro = spectro && canSpectro;
 
   // Space toggles play/pause anywhere except where Space already acts (buttons, fields, links).
   useEffect(() => {
@@ -105,7 +107,7 @@ export function PlayerBar() {
         style={{ ['--pct' as string]: `${(Math.min(p.time, total) / Math.max(1, total)) * 100}%` }}
       />
 
-      {!reduce && (
+      {canSpectro && (
         <button type="button" className={`${s.toggle} ${spectro ? s.toggleOn : ''}`} aria-pressed={spectro} onClick={() => setSpectro((v) => !v)}>
           Spectrogram
         </button>

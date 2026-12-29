@@ -39,7 +39,7 @@ export default async function StrainPage({ params }: { params: Promise<{ id: str
     ['Bandcamp', strain.links.bandcamp],
   ].filter((l): l is [string, string] => !!l[1]);
   const others = getStrains().filter((x) => x.id !== strain.id);
-  const vinyl = strain.vinyl && strain.formats.some((f) => f.endsWith('vinyl')) ? strain.vinyl : null;
+  const vinyl = strain.vinyl;
 
   return (
     <div className={s.page}>

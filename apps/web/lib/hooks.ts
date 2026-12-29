@@ -22,6 +22,19 @@ export function useReducedMotion(): boolean {
   );
 }
 
+/* ---------- phones and tablets ---------- */
+
+/** iPhone, iPad (which says it is a Mac) or Android. */
+export function isMobile(): boolean {
+  const ua = navigator.userAgent;
+  return /iPhone|iPad|iPod|Android/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
+}
+
+const never = () => () => {};
+export function useIsMobile(): boolean {
+  return useSyncExternalStore(never, isMobile, () => false);
+}
+
 /* ---------- on-screen ---------- */
 
 /** true while `ref` is (at least partly) in the viewport. */

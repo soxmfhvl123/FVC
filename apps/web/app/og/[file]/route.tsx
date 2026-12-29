@@ -17,7 +17,7 @@ export const dynamicParams = false;
 const size = { width: 1200, height: 630 };
 
 export function generateStaticParams() {
-  return [{ file: 'site.png' }, ...getStrains().map((s) => ({ file: `${s.id}.png` }))];
+  return [{ file: 'site.png' }, ...getStrains().flatMap((s) => [{ file: `${s.id}.png` }, { file: `${s.id}-cover.png` }])];
 }
 
 const src = (svg: string) => `data:image/svg+xml;base64,${Buffer.from(svg).toString('base64')}`;
@@ -37,17 +37,31 @@ function siteCard() {
   );
 }
 
-/** The strain's cover (side A) next to its catalog number. */
-async function strainCard(id: string) {
+/** Side A's cover as a picture. */
+function coverArt(id: string) {
   const strain = getStrain(id)!;
   const p = strain.posters?.A;
   const spot = strain.spot === color.ink ? color.spot : strain.spot;
-  const art =
-    p && isCulturePoster(p)
+  return p && isCulturePoster(p)
       ? cultureUri(p.culture)
       : strain.coverStyle === 'colony'
         ? colonyDataUri(strain.seed, strain.palette === 'night' ? 'robotron' : strain.palette)
         : germDataUri(strain.seed, spot, { N: 120, eyes: strain.eyes, two: strain.spot !== color.ink });
+}
+
+/** Square cover for the phone's lock screen. */
+function coverCard(id: string) {
+  return new ImageResponse(
+    // eslint-disable-next-line @next/next/no-img-element, jsx-a11y/alt-text
+    <img src={coverArt(id)} width={512} height={512} />,
+    { width: 512, height: 512 },
+  );
+}
+
+/** The strain's cover (side A) next to its catalog number. */
+async function strainCard(id: string) {
+  const strain = getStrain(id)!;
+  const art = coverArt(id);
   const font = await archivoWide(`${strain.id}FVC Records`);
   return new ImageResponse(
     (
@@ -66,5 +80,6 @@ async function strainCard(id: string) {
 
 export async function GET(_req: Request, { params }: { params: Promise<{ file: string }> }) {
   const id = (await params).file.replace(/\.png$/, '');
-  return id === 'site' ? siteCard() : strainCard(id);
+  if (id === 'site') return siteCard();
+  return id.endsWith('-cover') ? coverCard(id.replace(/-cover$/, '')) : strainCard(id);
 }

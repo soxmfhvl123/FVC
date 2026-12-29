@@ -24,10 +24,9 @@
       "seed": 23,
       "engine": 2,
       "title": "Chicago / Detroit",
-      "carrier": "HUGO CHO",
+      "carrier": "[PLACEHOLDER]",
       "strainType": "Acid House / Techno",
       "formats": [
-        "12in-vinyl",
         "digital"
       ],
       "isolated": null,
@@ -39,7 +38,7 @@
         "A": "CHICAGO",
         "B": "DETROIT"
       },
-      "blurb": "An old-school 12-inch club record. This side: raw, simple Chicago house that moves the body first. That side: cold, cosmic, slightly sad Detroit techno. Each side starts raw, gets strange in the middle, and ends big on A, quiet on B.",
+      "blurb": "An old-school club record. This side: raw, simple Chicago house that moves the body first. That side: cold, cosmic, slightly sad Detroit techno. Each side starts raw, gets strange in the middle, and ends big on A, quiet on B.",
       "links": {
         "listen": null,
         "buy": null,
@@ -155,11 +154,10 @@
       "id": "FVC-002",
       "seed": 1991,
       "engine": 2,
-      "title": "Rave / Bedroom",
+      "title": "London / Sheffield",
       "carrier": "[PLACEHOLDER]",
       "strainType": "Rave / IDM",
       "formats": [
-        "12in-vinyl",
         "digital"
       ],
       "isolated": null,
@@ -168,12 +166,12 @@
       "eyes": "two",
       "spot": "#A6FF00",
       "sides": {
-        "A": "RAVE",
-        "B": "BEDROOM"
+        "A": "LONDON",
+        "B": "SHEFFIELD"
       },
       "sideTitles": {
-        "A": "This Side A — RAVE",
-        "B": "That Side B — BEDROOM"
+        "A": "This Side A — LONDON",
+        "B": "That Side B — SHEFFIELD"
       },
       "sideA": [
         {
@@ -245,7 +243,7 @@
           "audio": "/audio/fvc-002/b3.mp3"
         }
       ],
-      "blurb": "The germ crossed the sea. This side: outside, at night, thousands of people, loud: UK rave from bleeps to early jungle. That side: inside, at dawn, alone: strange bedroom electronics. Bedroom tracks have no names, only seed numbers.",
+      "blurb": "The germ crossed the sea. This side: outside, at night, thousands of people, loud: UK rave from bleeps to early jungle. That side: inside, at dawn, alone: strange bedroom electronics. These tracks have no names, only seed numbers.",
       "links": {
         "listen": null,
         "buy": null,
@@ -279,6 +277,212 @@
     },
     {
       "id": "FVC-003",
+      "seed": 112,
+      "engine": 2,
+      "title": "Seoul",
+      "carrier": "[PLACEHOLDER]",
+      "strainType": "[PLACEHOLDER]",
+      "formats": [
+        "digital"
+      ],
+      "isolated": null,
+      "spreadLevel": null,
+      "coverStyle": "creatura",
+      "eyes": "none",
+      "spot": "#FFE800",
+      "sideA": [
+        {
+          "no": 1,
+          "side": "A",
+          "title": "19:04 Come Up",
+          "incubation": "3:25",
+          "spread": null,
+          "audio": "/audio/fvc-003/side-a.m4a#t=0,205"
+        },
+        {
+          "no": 2,
+          "side": "A",
+          "title": "19:26 Voicemail",
+          "incubation": "2:36",
+          "spread": null,
+          "audio": "/audio/fvc-003/side-a.m4a#t=205,361"
+        },
+        {
+          "no": 3,
+          "side": "A",
+          "title": "19:48 Say It Again",
+          "incubation": "3:48",
+          "spread": null,
+          "audio": "/audio/fvc-003/side-a.m4a#t=361,589"
+        },
+        {
+          "no": 4,
+          "side": "A",
+          "title": "20:10 Warm Concrete",
+          "incubation": "2:50",
+          "spread": null,
+          "audio": "/audio/fvc-003/side-a.m4a#t=589,759"
+        },
+        {
+          "no": 5,
+          "side": "A",
+          "title": "20:31 Two Cups",
+          "incubation": "4:03",
+          "spread": null,
+          "audio": "/audio/fvc-003/side-a.m4a#t=759,1002"
+        },
+        {
+          "no": 6,
+          "side": "A",
+          "title": "20:57 Hands On The Rail",
+          "incubation": "4:16",
+          "spread": null,
+          "audio": "/audio/fvc-003/side-a.m4a#t=1002,1258"
+        },
+        {
+          "no": 7,
+          "side": "A",
+          "title": "21:12 Everyone I Know",
+          "incubation": "4:04",
+          "spread": null,
+          "audio": "/audio/fvc-003/side-a.m4a#t=1258,1502"
+        },
+        {
+          "no": 8,
+          "side": "A",
+          "title": "21:29 Same Sky",
+          "incubation": "3:36",
+          "spread": null,
+          "audio": "/audio/fvc-003/side-a.m4a#t=1502,1718"
+        },
+        {
+          "no": 9,
+          "side": "A",
+          "title": "21:40 Little Louder",
+          "incubation": "3:48",
+          "spread": null,
+          "audio": "/audio/fvc-003/side-a.m4a#t=1718,1946"
+        },
+        {
+          "no": 10,
+          "side": "A",
+          "title": "21:57 Don't Go In Yet",
+          "incubation": "4:25",
+          "spread": null,
+          "audio": "/audio/fvc-003/side-a.m4a#t=1946"
+        }
+      ],
+      "sideB": [
+        {
+          "no": 1,
+          "side": "B",
+          "title": "22:15 Low End Neighbours",
+          "incubation": "3:00",
+          "spread": null,
+          "audio": "/audio/fvc-003/side-b.m4a#t=0,180"
+        },
+        {
+          "no": 2,
+          "side": "B",
+          "title": "22:38 Pass It On",
+          "incubation": "3:17",
+          "spread": null,
+          "audio": "/audio/fvc-003/side-b.m4a#t=180,377"
+        },
+        {
+          "no": 3,
+          "side": "B",
+          "title": "23:02 Skip Step",
+          "incubation": "3:34",
+          "spread": null,
+          "audio": "/audio/fvc-003/side-b.m4a#t=377,591"
+        },
+        {
+          "no": 4,
+          "side": "B",
+          "title": "23:20 Whole Block",
+          "incubation": "4:25",
+          "spread": null,
+          "audio": "/audio/fvc-003/side-b.m4a#t=591,856"
+        },
+        {
+          "no": 5,
+          "side": "B",
+          "title": "23:41 From The Top",
+          "incubation": "3:58",
+          "spread": null,
+          "audio": "/audio/fvc-003/side-b.m4a#t=856,1094"
+        },
+        {
+          "no": 6,
+          "side": "B",
+          "title": "00:08 Still Here",
+          "incubation": "4:05",
+          "spread": null,
+          "audio": "/audio/fvc-003/side-b.m4a#t=1094,1339"
+        },
+        {
+          "no": 7,
+          "side": "B",
+          "title": "00:40 Last Train",
+          "incubation": "4:04",
+          "spread": null,
+          "audio": "/audio/fvc-003/side-b.m4a#t=1339,1583"
+        },
+        {
+          "no": 8,
+          "side": "B",
+          "title": "01:15 Somebody's Jacket",
+          "incubation": "3:53",
+          "spread": null,
+          "audio": "/audio/fvc-003/side-b.m4a#t=1583,1816"
+        },
+        {
+          "no": 9,
+          "side": "B",
+          "title": "02:30 Quiet Now",
+          "incubation": "2:29",
+          "spread": null,
+          "audio": "/audio/fvc-003/side-b.m4a#t=1816,1965"
+        },
+        {
+          "no": 10,
+          "side": "B",
+          "title": "05:12 First Light",
+          "incubation": "4:03",
+          "spread": null,
+          "audio": "/audio/fvc-003/side-b.m4a#t=1965"
+        }
+      ],
+      "blurb": "[PLACEHOLDER]",
+      "links": {
+        "listen": null,
+        "buy": null,
+        "bandcamp": null
+      },
+      "vinyl": null,
+      "posters": {
+        "A": {
+          "culture": {
+            "seed": 1904,
+            "species": "square",
+            "spot": "#FFE800"
+          },
+          "alt": "Side A cover: square bacteria tiling the plate, black on yellow"
+        },
+        "B": {
+          "culture": {
+            "seed": 2215,
+            "species": "star",
+            "spot": "#0B0B0B"
+          },
+          "alt": "Side B cover: star-shaped bacteria, white on black"
+        }
+      },
+      "status": "live"
+    },
+    {
+      "id": "FVC-004",
       "seed": 88,
       "engine": 1,
       "title": "[PLACEHOLDER]",
@@ -319,212 +523,6 @@
       },
       "vinyl": null,
       "status": "draft"
-    },
-    {
-      "id": "FVC-004",
-      "seed": 112,
-      "engine": 2,
-      "title": "Rooftop",
-      "carrier": "[PLACEHOLDER]",
-      "strainType": "[PLACEHOLDER]",
-      "formats": [
-        "digital"
-      ],
-      "isolated": null,
-      "spreadLevel": null,
-      "coverStyle": "creatura",
-      "eyes": "none",
-      "spot": "#FFE800",
-      "sideA": [
-        {
-          "no": 1,
-          "side": "A",
-          "title": "19:04 Come Up",
-          "incubation": "3:25",
-          "spread": null,
-          "audio": "/audio/fvc-004/side-a.m4a#t=0,205"
-        },
-        {
-          "no": 2,
-          "side": "A",
-          "title": "19:26 Voicemail",
-          "incubation": "2:36",
-          "spread": null,
-          "audio": "/audio/fvc-004/side-a.m4a#t=205,361"
-        },
-        {
-          "no": 3,
-          "side": "A",
-          "title": "19:48 Say It Again",
-          "incubation": "3:48",
-          "spread": null,
-          "audio": "/audio/fvc-004/side-a.m4a#t=361,589"
-        },
-        {
-          "no": 4,
-          "side": "A",
-          "title": "20:10 Warm Concrete",
-          "incubation": "2:50",
-          "spread": null,
-          "audio": "/audio/fvc-004/side-a.m4a#t=589,759"
-        },
-        {
-          "no": 5,
-          "side": "A",
-          "title": "20:31 Two Cups",
-          "incubation": "4:03",
-          "spread": null,
-          "audio": "/audio/fvc-004/side-a.m4a#t=759,1002"
-        },
-        {
-          "no": 6,
-          "side": "A",
-          "title": "20:57 Hands On The Rail",
-          "incubation": "4:16",
-          "spread": null,
-          "audio": "/audio/fvc-004/side-a.m4a#t=1002,1258"
-        },
-        {
-          "no": 7,
-          "side": "A",
-          "title": "21:12 Everyone I Know",
-          "incubation": "4:04",
-          "spread": null,
-          "audio": "/audio/fvc-004/side-a.m4a#t=1258,1502"
-        },
-        {
-          "no": 8,
-          "side": "A",
-          "title": "21:29 Same Sky",
-          "incubation": "3:36",
-          "spread": null,
-          "audio": "/audio/fvc-004/side-a.m4a#t=1502,1718"
-        },
-        {
-          "no": 9,
-          "side": "A",
-          "title": "21:40 Little Louder",
-          "incubation": "3:48",
-          "spread": null,
-          "audio": "/audio/fvc-004/side-a.m4a#t=1718,1946"
-        },
-        {
-          "no": 10,
-          "side": "A",
-          "title": "21:57 Don't Go In Yet",
-          "incubation": "4:25",
-          "spread": null,
-          "audio": "/audio/fvc-004/side-a.m4a#t=1946"
-        }
-      ],
-      "sideB": [
-        {
-          "no": 1,
-          "side": "B",
-          "title": "22:15 Low End Neighbours",
-          "incubation": "3:00",
-          "spread": null,
-          "audio": "/audio/fvc-004/side-b.m4a#t=0,180"
-        },
-        {
-          "no": 2,
-          "side": "B",
-          "title": "22:38 Pass It On",
-          "incubation": "3:17",
-          "spread": null,
-          "audio": "/audio/fvc-004/side-b.m4a#t=180,377"
-        },
-        {
-          "no": 3,
-          "side": "B",
-          "title": "23:02 Skip Step",
-          "incubation": "3:34",
-          "spread": null,
-          "audio": "/audio/fvc-004/side-b.m4a#t=377,591"
-        },
-        {
-          "no": 4,
-          "side": "B",
-          "title": "23:20 Whole Block",
-          "incubation": "4:25",
-          "spread": null,
-          "audio": "/audio/fvc-004/side-b.m4a#t=591,856"
-        },
-        {
-          "no": 5,
-          "side": "B",
-          "title": "23:41 From The Top",
-          "incubation": "3:58",
-          "spread": null,
-          "audio": "/audio/fvc-004/side-b.m4a#t=856,1094"
-        },
-        {
-          "no": 6,
-          "side": "B",
-          "title": "00:08 Still Here",
-          "incubation": "4:05",
-          "spread": null,
-          "audio": "/audio/fvc-004/side-b.m4a#t=1094,1339"
-        },
-        {
-          "no": 7,
-          "side": "B",
-          "title": "00:40 Last Train",
-          "incubation": "4:04",
-          "spread": null,
-          "audio": "/audio/fvc-004/side-b.m4a#t=1339,1583"
-        },
-        {
-          "no": 8,
-          "side": "B",
-          "title": "01:15 Somebody's Jacket",
-          "incubation": "3:53",
-          "spread": null,
-          "audio": "/audio/fvc-004/side-b.m4a#t=1583,1816"
-        },
-        {
-          "no": 9,
-          "side": "B",
-          "title": "02:30 Quiet Now",
-          "incubation": "2:29",
-          "spread": null,
-          "audio": "/audio/fvc-004/side-b.m4a#t=1816,1965"
-        },
-        {
-          "no": 10,
-          "side": "B",
-          "title": "05:12 First Light",
-          "incubation": "4:03",
-          "spread": null,
-          "audio": "/audio/fvc-004/side-b.m4a#t=1965"
-        }
-      ],
-      "blurb": "[PLACEHOLDER]",
-      "links": {
-        "listen": null,
-        "buy": null,
-        "bandcamp": null
-      },
-      "vinyl": null,
-      "posters": {
-        "A": {
-          "culture": {
-            "seed": 1904,
-            "species": "square",
-            "spot": "#FFE800"
-          },
-          "alt": "Side A cover: square bacteria tiling the plate, black on yellow"
-        },
-        "B": {
-          "culture": {
-            "seed": 2215,
-            "species": "star",
-            "spot": "#0B0B0B"
-          },
-          "alt": "Side B cover: star-shaped bacteria, white on black"
-        }
-      },
-      "status": "live"
     },
     {
       "id": "FVC-005",
