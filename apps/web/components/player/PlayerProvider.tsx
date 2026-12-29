@@ -2,6 +2,7 @@
 
 import { createContext, type ReactNode, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import type { QueueTrack } from '@/lib/content';
+import { parseCue } from '@/lib/format';
 
 /* ---------- live audio levels (read outside React, once per frame) ---------- */
 
@@ -72,8 +73,28 @@ export function PlayerProvider({ initialQueue, initialIndex = 0, children }: { i
   const [playing, setPlaying] = useState(false);
   const [revealed, setRevealed] = useState<ReadonlySet<string>>(() => new Set());
   const [time, setTime] = useState(0);
-  const [duration, setDuration] = useState(0);
+  /** length of the loaded file */
+  const [length, setLength] = useState(0);
   const track = queue[index];
+  const cue = parseCue(track?.src ?? '');
+  const duration = cue.end != null ? cue.end - cue.start : length ? length - cue.start : 0;
+  /** where to jump once the new file's metadata is in */
+  const pending = useRef<number | null>(null);
+
+  /** Put a track in the element; tracks of one mix share a file, so those only seek. */
+  const load = useCallback((src: string) => {
+    const el = audioRef.current;
+    if (!el) return;
+    const { file, start: at } = parseCue(src);
+    setTime(0);
+    if (el.getAttribute('src') === file && el.readyState > 0) {
+      el.currentTime = at;
+      return;
+    }
+    pending.current = at;
+    setLength(0);
+    el.src = file;
+  }, []);
 
   const ensureGraph = useCallback(() => {
     const el = audioRef.current;
@@ -151,7 +172,7 @@ export function PlayerProvider({ initialQueue, initialIndex = 0, children }: { i
       const el = audioRef.current;
       if (!el || !q[i]) return;
       // "Same track" means it is actually loaded in the element, not just first in the queue.
-      const same = el.getAttribute('src') === q[i].src;
+      const same = !!el.getAttribute('src') && track?.src === q[i].src;
       setQueue(q);
       setIndex(i);
       if (same) {
@@ -159,46 +180,62 @@ export function PlayerProvider({ initialQueue, initialIndex = 0, children }: { i
         else el.pause();
         return;
       }
-      el.src = q[i].src;
-      setTime(0);
+      load(q[i].src);
       start();
     },
-    [start],
+    [start, load, track],
   );
 
   const toggle = useCallback(() => {
     const el = audioRef.current;
     if (!el || !track) return;
-    if (!el.getAttribute('src')) el.src = track.src;
+    if (!el.getAttribute('src')) load(track.src);
     if (el.paused) start();
     else el.pause();
-  }, [track, start]);
+  }, [track, start, load]);
 
   const go = useCallback(
     (i: number) => {
       const el = audioRef.current;
       if (!el || !queue[i]) return;
       setIndex(i);
-      el.src = queue[i].src;
-      setTime(0);
+      load(queue[i].src);
       start();
     },
-    [queue, start],
+    [queue, start, load],
   );
 
   const next = useCallback(() => go(index + 1), [go, index]);
   const prev = useCallback(() => {
     const el = audioRef.current;
     // Like most players: restart the track unless we are at its very beginning.
-    if (el && el.currentTime > 3) el.currentTime = 0;
+    if (el && el.currentTime - cue.start > 3) el.currentTime = cue.start;
     else go(Math.max(0, index - 1));
-  }, [go, index]);
+  }, [go, index, cue.start]);
 
   const seek = useCallback((t: number) => {
     const el = audioRef.current;
-    if (el && Number.isFinite(t)) el.currentTime = t;
+    if (el && Number.isFinite(t)) {
+      if (pending.current != null) pending.current = cue.start + t;
+      else el.currentTime = cue.start + t;
+    }
     setTime(t);
-  }, []);
+  }, [cue.start]);
+
+  /** The playhead moved. Past the end of a cue the next track of the mix takes over without a seek. */
+  const onTime = (now: number) => {
+    if (pending.current != null) return;
+    if (cue.end != null && now >= cue.end) {
+      const next = queue[index + 1];
+      const n = next && parseCue(next.src);
+      if (n && n.file === cue.file && n.start === cue.end) {
+        setIndex(index + 1);
+        setTime(now - n.start);
+        return;
+      }
+    }
+    setTime(Math.max(0, now - cue.start));
+  };
 
   const api = useMemo<PlayerApi>(
     () => ({ queue, index, track, playing, revealed, time, duration, playQueue, toggle, next, prev, seek }),
@@ -216,8 +253,12 @@ export function PlayerProvider({ initialQueue, initialIndex = 0, children }: { i
           if (track?.hidden && !revealed.has(track.src)) setRevealed((r) => new Set(r).add(track.src));
         }}
         onPause={() => setPlaying(false)}
-        onTimeUpdate={(e) => setTime(e.currentTarget.currentTime)}
-        onLoadedMetadata={(e) => setDuration(e.currentTarget.duration)}
+        onTimeUpdate={(e) => onTime(e.currentTarget.currentTime)}
+        onLoadedMetadata={(e) => {
+          setLength(e.currentTarget.duration);
+          if (pending.current) e.currentTarget.currentTime = pending.current;
+          pending.current = null;
+        }}
         onEnded={() => (index + 1 < queue.length ? go(index + 1) : setPlaying(false))}
       />
     </Ctx.Provider>

@@ -106,3 +106,8 @@ Asked for by the owner: a full redesign, key visual like TouchDesigner blob trac
 - **Release records** (`CultureRecord`): each side carries the species of its own cover, in the `vinyl` base and palette. **Outbreaks banners** (`Banners.tsx`): slogans grown as words, solid cells on coloured grounds.
 - The eyed germ remains only on draft pages, the Outbreak Night poster (draft) and `/dev/components`.
 - Same seed, same look, but not the same bytes across JS engines: `Math.sin/cos` differ in the last digits between Node and browsers and the simulation amplifies it. Paths drawn in client components use `suppressHydrationWarning`.
+
+## FVC-004 ROOFTOP (2026-12-29)
+
+- Each side is one continuous mix, so it is one file (`public/audio/fvc-004/side-a.m4a`, AAC 160 kbps, exact seeking) and every track is a cue in it: `audio: "file#t=start,end"`. The player (`parseCue`, `PlayerProvider`) seeks inside the file and moves on to the next track without a gap.
+- Titles keep the clock time from the tracklist. Side A is `square` on yellow, side B `star` on black. Artist, genre and text are still placeholders and are not shown.

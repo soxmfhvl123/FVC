@@ -6,7 +6,7 @@ import { ShareButton } from '@/components/fvc/ShareButton';
 import { PlayFrom } from '@/components/site/PlayFrom';
 import { Catalogue, SiteFooter, SiteHeader, siteStyles as s, Sides } from '@/components/site/Site';
 import { allQueue, getStrain, getStrains, isCulturePoster } from '@/lib/content';
-import { formatLabel, isPlaceholder, ph, totalIncubation } from '@/lib/format';
+import { formatLabel, isPlaceholder, totalIncubation } from '@/lib/format';
 
 export function generateStaticParams() {
   return getStrains().map((x) => ({ id: x.id }));
@@ -20,7 +20,7 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
   const what = isPlaceholder(strain.title) ? strain.id : `${strain.title}${who}`;
   return {
     title: strain.id,
-    description: `${what}. ${ph(strain.strainType, 'Genre')}. Highly contagious.`,
+    description: `${what}. ${isPlaceholder(strain.strainType) ? '' : `${strain.strainType}. `}Highly contagious.`,
     openGraph: { images: [{ url: `/og/${strain.id}.png`, width: 1200, height: 630, alt: `${strain.id}, FVC RECORDS` }] },
   };
 }
@@ -49,7 +49,7 @@ export default async function StrainPage({ params }: { params: Promise<{ id: str
           <h1 className={s.title}>{isPlaceholder(strain.title) ? strain.id : strain.title}</h1>
           <div className={s.detailMeta}>
             <p className={s.kicker}>
-              {strain.id} · {ph(strain.strainType, 'Genre')} · {strain.formats.map(formatLabel).join(', ')} · {totalIncubation(strain)}
+              {[strain.id, isPlaceholder(strain.strainType) ? '' : strain.strainType, strain.formats.map(formatLabel).join(', '), totalIncubation(strain)].filter(Boolean).join(' · ')}
             </p>
             {!isPlaceholder(strain.carrier) && <p className={s.who}>{strain.carrier}</p>}
             {!isPlaceholder(strain.blurb) && <p className={s.prose}>{strain.blurb}</p>}

@@ -554,13 +554,16 @@ function cellLines(sp: Species, l: number, id: number): number[][] {
     return [[X, -Y, X, Y, -X, Y, -X, -Y, X, -Y]];
   }
   if (sp.shape === 'star') {
-    const p: number[] = [];
-    for (let k = 0; k <= 40; k++) {
-      const a = (k / 40) * 6.2832;
-      const q = r * (0.7 + 0.42 * Math.cos(5 * a + id * 6.283));
-      p.push(Math.sign(Math.round(Math.cos(a) * 1e3)) * l + q * Math.cos(a), q * Math.sin(a));
-    }
-    return [p];
+    const one = (at: number) => {
+      const p: number[] = [];
+      for (let k = 0; k <= 40; k++) {
+        const a = (k / 40) * 6.2832;
+        const q = r * (0.7 + 0.42 * Math.cos(5 * a + id * 6.283));
+        p.push(at + q * Math.cos(a), q * Math.sin(a));
+      }
+      return p;
+    };
+    return l > 0.2 ? [one(-l), one(l)] : [one(0)];
   }
   if (sp.shape === 'ring') return [oval(r * 0.7)];
   if (sp.shape === 'fork') return [[-l, 0, l * 0.1, 0, l, r * 1.7], [l * 0.1, 0, l, -r * 1.7]];

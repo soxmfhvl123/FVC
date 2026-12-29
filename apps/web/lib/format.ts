@@ -41,6 +41,13 @@ export function shortDate(iso: string | null): string {
   return `${Number(m)}/${Number(d)}`;
 }
 
+/** "file#t=205,361" → the file and where the track sits in it (a side that is one continuous mix). */
+export function parseCue(src: string): { file: string; start: number; end: number | null } {
+  const [file, cue] = src.split('#t=');
+  const [a, b] = (cue ?? '').split(',');
+  return { file, start: Number(a) || 0, end: b ? Number(b) : null };
+}
+
 /** Sum of track incubations (m:ss). Any placeholder → [0:00]. */
 export function totalIncubation(s: Strain): string {
   const tracks: Track[] = [...s.sideA, ...s.sideB];

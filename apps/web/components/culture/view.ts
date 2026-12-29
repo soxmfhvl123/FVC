@@ -53,6 +53,7 @@ void main(){
 const BODY_FS = `${COMMON}
 in vec2 vP; flat in vec4 vC; out vec4 o;
 uniform vec3 uBody; uniform float uFill, uRim;
+float star(vec2 p, float w){ return (length(p) - uR * (.7 + .42 * cos(5. * atan(p.y, p.x) + w))) * .7; }
 float seg(vec2 p, vec2 a, vec2 b){ vec2 d = b - a; return length(p - a - d * clamp(dot(p - a, d) / max(dot(d, d), 1e-4), 0., 1.)); }
 void main(){
   float l = vC.x, id = vC.y;
@@ -67,7 +68,9 @@ void main(){
     sd = length(max(b, 0.)) + min(max(b.x, b.y), 0.) - uR * .16;
     if (vC.w > .75) sd = max(sd, .14 - abs(vP.x));
   } else if (uShape == 2) {
-    sd = (length(d) - uR * (.7 + .42 * cos(5. * atan(d.y, d.x) + id * 6.283 + sin(uT + id * 9.) * .5))) * .7;
+    // a dividing star is two stars drawing apart
+    float w = id * 6.283 + sin(uT + id * 9.) * .5;
+    sd = min(star(vP - vec2(l, 0.), w), star(vP + vec2(l, 0.), w));
   } else if (uShape == 3) {
     vec2 k = vec2(l * .1, 0.);
     float open = uR * (1.7 + .35 * sin(uT * 1.6 + id * 6.283));
