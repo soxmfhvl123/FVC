@@ -5,21 +5,234 @@
       "name": "Colony tote",
       "graphic": "culture/tote",
       "price": null,
-      "url": null
+      "url": null,
+      "background": "#A6FF00",
+      "images": {
+        "main": {
+          "base": "/goods/qg-001-main",
+          "widths": [
+            800,
+            1600
+          ],
+          "formats": [
+            "webp"
+          ],
+          "fallback": "/goods/qg-001-main-1600.jpg",
+          "alt": "Off-white canvas tote with the letters FVC grown out of black bacteria, on acid green"
+        },
+        "hover": {
+          "base": "/goods/qg-001-worn",
+          "widths": [
+            800,
+            1600
+          ],
+          "formats": [
+            "webp"
+          ],
+          "fallback": "/goods/qg-001-worn-1600.jpg",
+          "alt": "Person in a black t-shirt carrying the FVC tote on the shoulder, one hand holding the straps"
+        }
+      }
     },
     {
       "id": "QG-002",
       "name": "Slipmat 12\"",
       "graphic": "culture/slipmat",
       "price": null,
-      "url": null
+      "url": null,
+      "background": "#FF2A1A",
+      "images": {
+        "main": {
+          "base": "/goods/qg-002-main",
+          "widths": [
+            800,
+            1600
+          ],
+          "formats": [
+            "webp"
+          ],
+          "fallback": "/goods/qg-002-main-1600.jpg",
+          "alt": "Black felt slipmat covered in white corkscrew bacteria, on red"
+        },
+        "hover": {
+          "base": "/goods/qg-002-turntable",
+          "widths": [
+            800,
+            1600
+          ],
+          "formats": [
+            "webp"
+          ],
+          "fallback": "/goods/qg-002-turntable-1600.jpg",
+          "alt": "The slipmat on a black turntable, a hand touching its edge"
+        }
+      }
     },
     {
       "id": "QG-003",
       "name": "Sticker sheet",
       "graphic": "culture/stickers",
       "price": null,
-      "url": null
+      "url": null,
+      "background": "#FF2DB4",
+      "images": {
+        "main": {
+          "base": "/goods/qg-003-main",
+          "widths": [
+            800,
+            1600
+          ],
+          "formats": [
+            "webp"
+          ],
+          "fallback": "/goods/qg-003-main-1600.jpg",
+          "alt": "Four round stickers with four kinds of bacteria and a black FVC sticker, on magenta"
+        },
+        "hover": {
+          "base": "/goods/qg-003-case",
+          "widths": [
+            800,
+            1600
+          ],
+          "formats": [
+            "webp"
+          ],
+          "fallback": "/goods/qg-003-case-1600.jpg",
+          "alt": "The five stickers on the lid of a worn black record case"
+        }
+      }
+    },
+    {
+      "id": "QG-004",
+      "name": "Tracking tee",
+      "price": null,
+      "url": null,
+      "background": "#FFE800",
+      "images": {
+        "main": {
+          "base": "/goods/qg-004-main",
+          "widths": [
+            800,
+            1600
+          ],
+          "formats": [
+            "webp"
+          ],
+          "fallback": "/goods/qg-004-main-1600.jpg",
+          "alt": "Black t-shirt with FVC in white bacteria inside thin yellow tracking boxes, on yellow"
+        },
+        "hover": {
+          "base": "/goods/qg-004-worn",
+          "widths": [
+            800,
+            1600
+          ],
+          "formats": [
+            "webp"
+          ],
+          "fallback": "/goods/qg-004-worn-1600.jpg",
+          "alt": "Person wearing the black FVC tracking t-shirt"
+        }
+      }
+    },
+    {
+      "id": "QG-005",
+      "name": "Corkscrew long sleeve",
+      "price": null,
+      "url": null,
+      "background": "#2B45FF",
+      "images": {
+        "main": {
+          "base": "/goods/qg-005-main",
+          "widths": [
+            800,
+            1600
+          ],
+          "formats": [
+            "webp"
+          ],
+          "fallback": "/goods/qg-005-main-1600.jpg",
+          "alt": "White long sleeve with black corkscrew bacteria down both sleeves and across the chest, on cobalt blue"
+        },
+        "hover": {
+          "base": "/goods/qg-005-worn",
+          "widths": [
+            800,
+            1600
+          ],
+          "formats": [
+            "webp"
+          ],
+          "fallback": "/goods/qg-005-worn-1600.jpg",
+          "alt": "Person wearing the long sleeve and holding a black vinyl record"
+        }
+      }
+    },
+    {
+      "id": "QG-006",
+      "name": "Carrier hoodie",
+      "price": null,
+      "url": null,
+      "background": "#FF5B47",
+      "images": {
+        "main": {
+          "base": "/goods/qg-006-main",
+          "widths": [
+            800,
+            1600
+          ],
+          "formats": [
+            "webp"
+          ],
+          "fallback": "/goods/qg-006-main-1600.jpg",
+          "alt": "Back of a black hoodie with a large cluster of speckled white bacteria, on coral"
+        },
+        "hover": {
+          "base": "/goods/qg-006-worn",
+          "widths": [
+            800,
+            1600
+          ],
+          "formats": [
+            "webp"
+          ],
+          "fallback": "/goods/qg-006-worn-1600.jpg",
+          "alt": "Person seen from behind wearing the hoodie with the hood up"
+        }
+      }
+    },
+    {
+      "id": "QG-007",
+      "name": "Colony cap",
+      "price": null,
+      "url": null,
+      "background": "#0B0B0B",
+      "images": {
+        "main": {
+          "base": "/goods/qg-007-main",
+          "widths": [
+            800,
+            1600
+          ],
+          "formats": [
+            "webp"
+          ],
+          "fallback": "/goods/qg-007-main-1600.jpg",
+          "alt": "Acid green cap with FVC embroidered in black, on black"
+        },
+        "hover": {
+          "base": "/goods/qg-007-worn",
+          "widths": [
+            800,
+            1600
+          ],
+          "formats": [
+            "webp"
+          ],
+          "fallback": "/goods/qg-007-worn-1600.jpg",
+          "alt": "Person wearing the acid green FVC cap, head tilted down, headphones around the neck"
+        }
+      }
     }
   ]
 }

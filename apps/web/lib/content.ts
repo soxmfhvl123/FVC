@@ -119,10 +119,24 @@ export interface Outbreak {
   status: Status;
 }
 
+/** One photo in several sizes: `${base}-${width}.${format}`. */
+export interface GoodPhoto {
+  base: string;
+  widths: number[];
+  formats: string[];
+  fallback: string;
+  alt: string;
+}
+
 export interface Good {
   id: string;
   name: string;
-  graphic: string;
+  /** drawn artwork, shown when there are no photos */
+  graphic?: string;
+  /** colour behind the photos while they load */
+  background?: string;
+  /** main shot and the second one (worn, in use) */
+  images?: { main: GoodPhoto; hover: GoodPhoto };
   price: string | null;
   url: string | null;
 }

@@ -126,3 +126,9 @@ Asked for by the owner: a full redesign, key visual like TouchDesigner blob trac
 ## Spectrogram (2026-12-29)
 
 - Opens with the first play (the button closes it), 120px high, printed in the colours of the playing side's cover: `QueueTrack.ground` to its ink (`coverInks`). It is made of that cover's own bacteria (`singleCell`, `QueueTrack.species`): one cell per pitch band and moment, bigger when louder, rocking as it drifts. Still off on phones, narrow windows and with reduced motion.
+
+## Goods photos (2026-12-29)
+
+- `/goods` shows photos (`public/goods/`, paths and alt text in `content/goods.json`) instead of the drawings, and four new items, QG-004 to 007. Names and numbers of those four are proposals: change them in the json only.
+- Two shots per item (`GoodsPhotos`): hover or keyboard focus with a mouse, swipe on touch.
+- The drawings stay in `GoodsArt.tsx`. The sticker's F reads like a P there; fix it before printing. The photos were made before the products exist: not print files, compare with the real thing later.

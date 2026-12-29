@@ -1,0 +1,70 @@
+/* Cards share their lines; the last row's line runs on under the empty cells. */
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  overflow: hidden;
+  border-bottom: var(--fvc-rule);
+}
+/* title, photo and foot line up across a row, also when one title takes two lines */
+.grid > article {
+  display: grid;
+  grid-row: span 3;
+  grid-template-rows: subgrid;
+  margin-bottom: -1px;
+  border-right: var(--fvc-rule);
+  border-bottom: var(--fvc-rule);
+}
+
+.number {
+  white-space: nowrap;
+}
+
+/* touch: swipe */
+.photos {
+  display: flex;
+  aspect-ratio: 1;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+}
+.photos::-webkit-scrollbar {
+  display: none;
+}
+.photos img {
+  display: block;
+  flex: 0 0 100%;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
+}
+.photos:focus-visible {
+  outline: 3px solid var(--fvc-ink);
+  outline-offset: 3px;
+}
+
+/* mouse: the second shot lies on top of the first */
+@media (hover: hover) and (pointer: fine) {
+  .photos {
+    display: grid;
+    overflow: hidden;
+  }
+  .photos img {
+    grid-area: 1 / 1;
+  }
+  .second {
+    opacity: 0;
+    transition: opacity 0.12s linear;
+  }
+  .grid > article:hover .second,
+  .photos:focus-visible .second {
+    opacity: 1;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .second {
+    transition: none;
+  }
+}
