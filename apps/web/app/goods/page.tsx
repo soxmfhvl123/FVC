@@ -27,9 +27,6 @@ export default function GoodsPage() {
       <TopBar current="/goods" />
       <main id="main">
         <div className="fvc-pagehead">
-          <div className="fvc-section-label">
-            <span>Sold through an outside store</span>
-          </div>
           <h1>
             Goods
           </h1>
