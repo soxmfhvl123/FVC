@@ -31,7 +31,11 @@ export function PlayerBar() {
   const p = usePlayer();
   const t = p.track;
   const reduce = useReducedMotion();
-  const [spectro, setSpectro] = useState(false);
+  // Opens with the first play; after that the button decides.
+  const [choice, setChoice] = useState<boolean | null>(null);
+  const [started, setStarted] = useState(false);
+  if (p.playing && !started) setStarted(true);
+  const spectro = choice ?? started;
   // no analyser on phones (see PlayerProvider), so no spectrogram either
   const canSpectro = !useIsMobile() && !reduce;
   const showSpectro = spectro && canSpectro;
@@ -58,8 +62,8 @@ export function PlayerBar() {
   return (
     <>
     {/* Keeps the footer clear of the fixed bar. */}
-    <div className={s.spacer} aria-hidden="true" />
-    {showSpectro && <Spectrogram playing={p.playing} />}
+    <div className={`${s.spacer} ${showSpectro ? s.spacerTall : ''}`} aria-hidden="true" />
+    {showSpectro && <Spectrogram playing={p.playing} ground={t.ground} />}
     <div className={s.bar} role="region" aria-label="Player">
       <div className={s.controls}>
         <button type="button" className={s.btn} onClick={p.prev} aria-label="Previous track" disabled={p.index === 0 && p.time < 3}>
@@ -108,7 +112,7 @@ export function PlayerBar() {
       />
 
       {canSpectro && (
-        <button type="button" className={`${s.toggle} ${spectro ? s.toggleOn : ''}`} aria-pressed={spectro} onClick={() => setSpectro((v) => !v)}>
+        <button type="button" className={`${s.toggle} ${spectro ? s.toggleOn : ''}`} aria-pressed={spectro} onClick={() => setChoice(!spectro)}>
           Spectrogram
         </button>
       )}

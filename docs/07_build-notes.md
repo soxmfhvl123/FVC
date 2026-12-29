@@ -122,3 +122,7 @@ Asked for by the owner: a full redesign, key visual like TouchDesigner blob trac
 
 - Phones and tablets skip the Web Audio graph (iOS suspends it when the screen locks) and play the `<audio>` element directly. The cost: covers do not pulse with the bass there and the Spectrogram button is hidden. Desktop is unchanged.
 - Media Session gives the lock screen the title, cover (`/og/<id>-cover.png`), previous/next and a seek bar relative to the track, also for cues inside one file.
+
+## Spectrogram (2026-12-29)
+
+- Opens with the first play (the button closes it), 120px high, printed in the colours of the playing side's cover: `QueueTrack.ground` to its ink (`coverInks`), dithered so there are no in-between colours. Still off on phones, narrow windows and with reduced motion.

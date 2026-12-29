@@ -1,41 +1,30 @@
 'use client';
 
-import { color } from '@fvc/engine';
 import { useEffect, useRef, useState } from 'react';
+import { coverInks } from '@/lib/still';
 import { getSpectrumAnalyser } from './PlayerProvider';
 import s from './player.module.css';
 
 const MAX_HZ = 18000;
-const HEIGHT = 240;
-/**
- * Scroll speed tied to the panel height so images keep their shape: the germ in #0002 spans
- * ~10 s and ~14 kHz, and at HEIGHT/12 px per second it lands roughly square.
- */
-const PX_PER_S = HEIGHT / 12;
+const HEIGHT = 120;
+/** Scroll speed: a laptop-wide strip fills in about half a minute. */
+const PX_PER_S = 40;
 
-/** 256-step colour ramp: Paper (quiet) → Coral → Ink (loud). */
-function ramp(): Uint8ClampedArray {
-  const hex = (h: string) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
-  const [p, c, k] = [hex(color.paper), hex(color.spot), hex(color.ink)];
-  const out = new Uint8ClampedArray(256 * 3);
-  for (let i = 0; i < 256; i++) {
-    const t = i / 255;
-    const [a, b, u] = t < 0.5 ? [p, c, t / 0.5] : [c, k, (t - 0.5) / 0.5];
-    for (let j = 0; j < 3; j++) out[i * 3 + j] = a[j] + (b[j] - a[j]) * u;
-  }
-  return out;
-}
+/** 4×4 ordered dither: louder = more dots, so only the cover's two colours are ever printed. */
+const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
+
+const rgb = (h: string) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
 
 /**
  * Live spectrogram: newest sound enters on the right and flows left.
- * Linear frequency axis 0–18 kHz (top = 18 kHz), so pictures drawn into the spectrum
- * — like the germ hidden in #0002 SPECIMEN — appear undistorted.
+ * Linear frequency axis 0–18 kHz (top = 18 kHz), printed in the colours of the
+ * cover that is playing.
  */
-export function Spectrogram({ playing }: { playing: boolean }) {
+export function Spectrogram({ playing, ground }: { playing: boolean; ground: string }) {
   const ref = useRef<HTMLCanvasElement>(null);
   const [windowS, setWindowS] = useState(60);
 
-  // Size once (and on resize); pausing keeps what has been drawn.
+  // Size once (and on resize, or for a cover in another colour); pausing keeps what has been drawn.
   useEffect(() => {
     const cv = ref.current;
     if (!cv) return;
@@ -44,26 +33,28 @@ export function Spectrogram({ playing }: { playing: boolean }) {
       cv.height = HEIGHT;
       setWindowS(Math.round(cv.width / PX_PER_S));
       const ctx = cv.getContext('2d')!;
-      ctx.fillStyle = color.paper;
+      ctx.fillStyle = ground;
       ctx.fillRect(0, 0, cv.width, cv.height);
     };
     fit();
     addEventListener('resize', fit);
     return () => removeEventListener('resize', fit);
-  }, []);
+  }, [ground]);
 
   useEffect(() => {
     const cv = ref.current;
     if (!cv || !playing) return;
     const ctx = cv.getContext('2d')!;
-    const lut = ramp();
+    const [off, on] = [rgb(ground), rgb(coverInks(ground).body)];
+    let column = 0;
     let raf = 0;
     let last = performance.now();
     let carry = 0;
     const draw = (now: number) => {
       const a = getSpectrumAnalyser();
       if (a) {
-        carry += ((now - last) / 1000) * PX_PER_S;
+        // frames stop in a hidden tab: do not smear one moment over the whole gap
+        carry += (Math.min(now - last, 100) / 1000) * PX_PER_S;
         const dx = Math.floor(carry);
         if (dx > 0) {
           carry -= dx;
@@ -81,13 +72,17 @@ export function Spectrogram({ playing }: { playing: boolean }) {
             for (let b = lo; b < hi; b++) if (bins[b] > v) v = bins[b];
             for (let x = 0; x < dx; x++) {
               const o = (y * dx + x) * 4;
-              col.data[o] = lut[v * 3];
-              col.data[o + 1] = lut[v * 3 + 1];
-              col.data[o + 2] = lut[v * 3 + 2];
+              // squared: quiet stays clear ground
+              const dot = (v / 255) ** 2 > (BAYER[(y % 4) * 4 + ((column + x) % 4)] + 0.5) / 16;
+              const c = dot ? on : off;
+              col.data[o] = c[0];
+              col.data[o + 1] = c[1];
+              col.data[o + 2] = c[2];
               col.data[o + 3] = 255;
             }
           }
           ctx.putImageData(col, cv.width - dx, 0);
+          column += dx;
         }
       }
       last = now;
@@ -95,10 +90,10 @@ export function Spectrogram({ playing }: { playing: boolean }) {
     };
     raf = requestAnimationFrame(draw);
     return () => cancelAnimationFrame(raf);
-  }, [playing]);
+  }, [playing, ground]);
 
   return (
-    <div className={s.spectro} role="img" aria-label="Live spectrogram of the track playing now, 0 to 18 kilohertz">
+    <div className={s.spectro} style={{ ['--ground' as string]: ground, ['--ink' as string]: coverInks(ground).body }} role="img" aria-label="Live spectrogram of the track playing now, 0 to 18 kilohertz">
       <canvas ref={ref} className={s.spectroCanvas} />
       <span className={`${s.spectroAxis} fvc-mono`} aria-hidden="true">
         <span>18k</span>

@@ -46,6 +46,8 @@ export interface QueueTrack {
   strainId: string;
   carrier: string;
   incubation: string;
+  /** background colour of the side's cover (the spectrogram is printed on it) */
+  ground: string;
   seed?: number;
   phase?: 'FEVER' | 'DORMANT';
   hidden?: boolean;
@@ -172,10 +174,13 @@ export function getLatestStrain(): Strain {
 
 /** Every track of a strain that has audio, in Side A → Side B order. */
 export function strainQueue(s: Strain): QueueTrack[] {
-  const side = (name: 'A' | 'B', tracks: Track[]) =>
-    tracks
+  const side = (name: 'A' | 'B', tracks: Track[]) => {
+    const p = s.posters?.[name];
+    const ground = p && isCulturePoster(p) ? p.culture.spot : s.spot;
+    return tracks
       .filter((t) => t.audio)
-      .map((t) => ({ src: t.audio!, title: t.title, no: t.no, side: name, strainId: s.id, carrier: s.carrier, incubation: t.incubation, seed: t.seed, phase: t.phase, hidden: t.hidden, label: t.label, engine: s.engine }));
+      .map((t) => ({ src: t.audio!, title: t.title, no: t.no, side: name, strainId: s.id, carrier: s.carrier, incubation: t.incubation, ground, seed: t.seed, phase: t.phase, hidden: t.hidden, label: t.label, engine: s.engine }));
+  };
   return [...side('A', s.sideA), ...side('B', s.sideB)];
 }
 

@@ -1,6 +1,9 @@
 .spacer {
   height: var(--fvc-player-h);
 }
+.spacerTall {
+  height: calc(var(--fvc-player-h) + 120px);
+}
 /* Fixed player — black bar + white type, numbers in DM Mono (docs/02). */
 .bar {
   position: fixed;
@@ -127,7 +130,8 @@
     padding: 8px 12px;
     height: auto;
   }
-  .spacer {
+  .spacer,
+  .spacerTall {
     height: 86px;
   }
   .toggle {
@@ -204,9 +208,9 @@
   right: 0;
   bottom: var(--fvc-player-h);
   z-index: 49;
-  height: 240px;
-  background: var(--fvc-paper);
-  border-top: 2px solid var(--fvc-ink);
+  height: 120px;
+  background: var(--ground);
+  color: var(--ink);
 }
 .spectroCanvas {
   display: block;
@@ -223,8 +227,15 @@
   flex-direction: column;
   justify-content: space-between;
   font-size: 11px;
-  color: var(--fvc-ink);
   pointer-events: none;
+}
+/* stays readable when the picture behind it is loud */
+.spectroAxis span,
+.spectroNote {
+  align-self: flex-start;
+  padding: 0 4px;
+  background: var(--ground);
+  color: var(--ink);
 }
 .spectroNote {
   position: absolute;
@@ -238,9 +249,9 @@
     order: 5;
     justify-self: start;
   }
+  /* the bar has no room for its button here */
   .spectro {
-    bottom: 176px;
-    height: 160px;
+    display: none;
   }
 }
 
