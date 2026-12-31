@@ -133,3 +133,7 @@ Asked for by the owner: a full redesign, key visual like TouchDesigner blob trac
 - Two shots per item (`GoodsPhotos`): hover or keyboard focus with a mouse, swipe on touch.
 - The drawings stay in `GoodsArt.tsx`. The sticker's F reads like a P there; fix it before printing. The photos were made before the products exist: not print files, compare with the real thing later.
 - Item numbers are not shown. The line with price and Buy appears once an item has a price or a link.
+
+## Favicon (2026-12-29)
+
+- Plain acid green `#A6FF00`, no mark: `app/icon.svg`, `app/favicon.ico` (16, 32, 48) and the iPhone icon route.
